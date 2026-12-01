@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+
+<meta charset="utf-8">
+
+<title>Sistema Integrado de Ventas | Productos</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Fuente -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
+/>
+
+<!-- OverlayScrollbars -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+/>
+
+<!-- Bootstrap Icons -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+/>
+
+<!-- Tabler -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+
+<!-- ApexCharts -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
+/>
+
+<!-- JSVectormap -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css"
+/>
+
+<style>
+  .badge-estado {
+    font-size: .8rem;
+    font-weight: 600;
+    padding: .4em .65em;
+  }
+  .small-box-stat .value {
+    font-size: 1.9rem;
+    font-weight: 700;
+  }
+</style>
+
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+</head>
+<!--end::Head-->
+
+<!--begin::Body-->
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+
+  <!-- Header -->
+  <nav class="app-header navbar navbar-expand bg-body">
+
+    <div class="container-fluid">
+
+      <!-- Menú izquierdo -->
+      <ul class="navbar-nav">
+
+        <li class="nav-item">
+          <a class="nav-link" data-app-toggle="sidebar" href="#" role="button">
+            <i class="bi bi-list"></i>
+          </a>
+        </li>
+
+        <li class="nav-item d-none d-md-block">
+          <a href="/ventas/dashboard/index.html" class="nav-link">
+            <i class="bi bi-cart3 me-1"></i>
+            <strong>Sistema Integrado de Ventas</strong>
+          </a>
+        </li>
+
+      </ul>
+
+      <!-- Menú derecho -->
+      <ul class="navbar-nav ms-auto">
+
+        <li class="nav-item">
+          <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+            <i class="bi bi-search"></i>
+          </a>
+        </li>
+
+        <!-- Notificaciones -->
+        <li class="nav-item dropdown">
+          <a class="nav-link" data-bs-toggle="dropdown" href="#">
+            <i class="bi bi-bell-fill"></i>
+            <span class="navbar-badge badge text-bg-danger">0</span>
+          </a>
+
+          <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+
+            <span class="dropdown-item dropdown-header">
+              Notificaciones
+            </span>
+
+            <div class="dropdown-divider"></div>
+
+            <a href="#" class="dropdown-item">
+              No hay notificaciones.
+            </a>
+
+          </div>
+        </li>
+
+        <!-- Usuario -->
+        <li class="nav-item dropdown user-menu">
+
+          <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+
+            <img
+              src="/dist/assets/img/user2-160x160.jpg"
+              class="user-image rounded-circle shadow"
+              alt="Usuario">
+
+            <span class="d-none d-md-inline">
+              Administrador
+            </span>
+
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+
+            <li class="user-header text-bg-primary">
+
+              <img
+                src="/dist/assets/img/user2-160x160.jpg"
+                class="rounded-circle shadow"
+                alt="Usuario">
+
+              <p>
+                Administrador
+                <small>Sistema Integrado de Ventas</small>
+              </p>
+
+            </li>
+
+            <li class="user-footer">
+
+              <a href="#" class="btn btn-outline-secondary">
+                Mi Perfil
+              </a>
+
+              <a href="#" class="btn btn-outline-danger float-end">
+                Cerrar Sesión
+              </a>
+
+            </li>
+
+          </ul>
+
+        </li>
+
+      </ul>
+
+    </div>
+
+  </nav>
+  <!--end::Header-->
+
+  <!-- Sidebar -->
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <a href="/ventas/dashboard/index.html" class="brand-link">
+        <i class="bi bi-cart3 text-primary fs-4 ms-2 me-2"></i>
+        <span class="brand-text fw-light">Sistema de Ventas</span>
+      </a>
+    </div>
+
+    <!-- Sidebar Wrapper -->
+    <div class="sidebar-wrapper">
+
+      <nav class="mt-2">
+
+        <ul class="nav sidebar-menu flex-column"
+
+            role="navigation"
+            data-accordion="false">
+
+          <!-- Dashboard -->
+          <li class="nav-item">
+            <a href="/ventas/dashboard/index.html" class="nav-link">
+              <i class="nav-icon bi bi-speedometer2"></i>
+              <p>Dashboard</p>
+            </a>
+          </li>
+
+          <!-- Productos -->
+          <li class="nav-item">
+            <a href="/ventas/productos/index.html" class="nav-link active">
+              <i class="nav-icon bi bi-box-seam"></i>
+              <p>Productos</p>
+            </a>
+          </li>
+
+          <!-- Categorías -->
+          <li class="nav-item">
+            <a href="/ventas/categorias/index.html" class="nav-link">
+              <i class="nav-icon bi bi-tags"></i>
+              <p>Categorías</p>
+            </a>
+          </li>
+
+          <!-- Clientes -->
+          <li class="nav-item">
+            <a href="/ventas/clientes/index.html" class="nav-link">
+              <i class="nav-icon bi bi-people"></i>
+              <p>Clientes</p>
+            </a>
+          </li>
+
+          <!-- Proveedores -->
+          <li class="nav-item">
+            <a href="/ventas/proveedores/index.html" class="nav-link">
+              <i class="nav-icon bi bi-truck"></i>
+              <p>Proveedores</p>
+            </a>
+          </li>
+
+          <!-- Compras -->
+          <li class="nav-item">
+            <a href="/ventas/compras/index.html" class="nav-link">
+              <i class="nav-icon bi bi-cart-plus"></i>
+              <p>Compras</p>
+            </a>
+          </li>
+
+          <!-- Ventas -->
+          <li class="nav-item">
+            <a href="/ventas/ventas/index.html" class="nav-link">
+              <i class="nav-icon bi bi-cash-stack"></i>
+              <p>Ventas</p>
+            </a>
+          </li>
+
+          <!-- Inventario -->
+          <li class="nav-item">
+            <a href="/ventas/inventario/index.html" class="nav-link">
+              <i class="nav-icon bi bi-boxes"></i>
+              <p>Inventario</p>
+            </a>
+          </li>
+
+          <!-- Reportes -->
+          <li class="nav-item">
+            <a href="/ventas/reportes/index.html" class="nav-link">
+              <i class="nav-icon bi bi-bar-chart"></i>
+              <p>Reportes</p>
+            </a>
+          </li>
+
+          <!-- Usuarios -->
+          <li class="nav-item">
+            <a href="/ventas/usuarios/index.html" class="nav-link">
+              <i class="nav-icon bi bi-person-gear"></i>
+              <p>Usuarios</p>
+            </a>
+          </li>
+
+          <!-- Configuración -->
+          <li class="nav-item">
+            <a href="/ventas/configuracion/index.html" class="nav-link">
+              <i class="nav-icon bi bi-gear"></i>
+              <p>Configuración</p>
+            </a>
+          </li>
+
+        </ul>
+
+      </nav>
+
+    </div>
+
+  </aside>
+  <!--end::Sidebar-->
+
+  <!-- Main content -->
+  <main class="app-main">
+
+    <!-- Content Header -->
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-6">
+            <h3 class="mb-0">
+                <i class="bi bi-box-seam me-2"></i>
+                Gestión de Productos
+            </h3>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-end">
+                <li class="breadcrumb-item">
+                    <a href="/ventas/dashboard/index.html">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li class="breadcrumb-item active">
+                    Productos
+                </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--end::Content Header-->
+
+    <!-- Content -->
+    <div class="app-content">
+      <div class="container-fluid">
+
+        <!-- Paso 0: Tarjetas resumen -->
+        <div class="row mb-3">
+
+          <div class="col-6 col-md-3">
+            <div class="card small-box-stat text-bg-primary">
+              <div class="card-body">
+                <div class="value" id="statTotal">0</div>
+                <div>Productos</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3">
+            <div class="card small-box-stat text-bg-danger">
+              <div class="card-body">
+                <div class="value" id="statSinStock">0</div>
+                <div>Sin Stock</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3">
+            <div class="card small-box-stat text-bg-warning">
+              <div class="card-body">
+                <div class="value" id="statStockBajo">0</div>
+                <div>Stock Bajo</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3">
+            <div class="card small-box-stat text-bg-success">
+              <div class="card-body">
+                <div class="value" id="statValorInventario">S/. 0.00</div>
+                <div>Valor Inventario</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!--end::Tarjetas resumen-->
+
+        <!-- Paso 1: Toolbar -->
+        <div class="card mb-3">
+
+          <div class="card-header">
+
+            <div class="row align-items-center g-2">
+
+              <div class="col-md-4">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  id="btnNuevoProducto">
+                  <i class="bi bi-plus-circle me-1"></i>
+                  Nuevo Producto
+                </button>
+              </div>
+
+              <div class="col-md-8">
+                <div class="input-group justify-content-md-end">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Buscar producto..."
+                    id="txtBuscar"
+                    style="max-width: 300px;">
+
+                  <button
+                    class="btn btn-success"
+                    id="btnBuscar"
+                    type="button">
+                    <i class="bi bi-search me-1"></i>
+                    Buscar
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+        <!--end::Toolbar-->
+
+        <!-- Paso 2: Tabla de productos -->
+        <div class="card">
+
+          <div class="card-header">
+            <h3 class="card-title mb-0">
+              <i class="bi bi-list-ul me-1"></i>
+              Lista de Productos
+            </h3>
+          </div>
+
+          <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+              <table class="table table-bordered table-hover mb-0 text-nowrap">
+
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Marca</th>
+                    <th>Categoría</th>
+                    <th>Presentación</th>
+                    <th>Unidad</th>
+                    <th class="text-end">Stock</th>
+                    <th class="text-end">Stock Mín.</th>
+                    <th class="text-end">Último Precio Compra</th>
+                    <th class="text-end">Precio Venta</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+
+                <tbody id="tablaProductosBody">
+                  <tr>
+                    <td colspan="12" class="text-center py-5">
+                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      Cargando productos...
+                    </td>
+                  </tr>
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+          <!-- Paginación -->
+          <div class="card-footer d-flex justify-content-end">
+
+            <nav aria-label="Paginación de productos">
+              <ul class="pagination mb-0" id="paginacionProductos">
+
+                <li class="page-item disabled">
+                  <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                    <i class="bi bi-chevron-double-left"></i>
+                  </a>
+                </li>
+
+                <li class="page-item active">
+                  <a class="page-link" href="#">1</a>
+                </li>
+
+                <li class="page-item">
+                  <a class="page-link" href="#">
+                    <i class="bi bi-chevron-double-right"></i>
+                  </a>
+                </li>
+
+              </ul>
+            </nav>
+
+          </div>
+          <!--end::Paginación-->
+
+        </div>
+        <!--end::Módulo Productos-->
+
+      </div>
+    </div>
+    <!--end::Content-->
+
+  </main>
+  <!--end::Main content-->
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="d-flex justify-content-between">
+      <div>
+        <strong>Copyright &copy; 2026 Sistema de Ventas.</strong>
+        Todos los derechos reservados.
+      </div>
+      <div>
+        <strong>Versión</strong> 1.0.0
+      </div>
+    </div>
+  </footer>
+
+</div>
+<!--end::App Wrapper-->
+
+<!-- =========================
+     Paso 3: Modal Nuevo/Editar Producto
+========================== -->
+<div class="modal fade" id="modalProducto" tabindex="-1" aria-labelledby="modalProductoLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <form id="formProducto">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalProductoLabel">Nuevo Producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body">
+
+          <input type="hidden" id="productoId">
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label for="productoCodigo" class="form-label">Código</label>
+              <input type="text" class="form-control" id="productoCodigo" required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="productoNombre" class="form-label">Nombre</label>
+              <input type="text" class="form-control" id="productoNombre" required>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label for="productoMarca" class="form-label">ID de Marca</label>
+              <input type="number" min="1" step="1" class="form-control" id="productoMarca">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="productoCategoria" class="form-label">ID de Categoría</label>
+              <input type="number" min="1" step="1" class="form-control" id="productoCategoria">
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label for="productoPresentacion" class="form-label">ID de Presentación</label>
+              <input type="number" min="1" step="1" class="form-control" id="productoPresentacion">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="productoUnidadMedida" class="form-label">ID de Unidad de Medida</label>
+              <input type="number" min="1" step="1" class="form-control" id="productoUnidadMedida">
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label for="productoCantidad" class="form-label">Stock</label>
+              <input type="number" step="1" min="0" class="form-control" id="productoCantidad" required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="productoStock" class="form-label">Stock Mínimo</label>
+              <input type="number" step="1" min="0" class="form-control" id="productoStock" required>
+            </div>
+
+          </div>
+
+          <div class="mb-3">
+            <label for="productoPrecio" class="form-label">Último Precio de Compra</label>
+            <input type="number" step="0.01" min="0" class="form-control" id="productoPrecio">
+          </div>
+
+          <div class="mb-3">
+            <label for="productoPrecioVenta" class="form-label">Precio de Venta</label>
+            <input type="number" step="0.01" min="0" class="form-control" id="productoPrecioVenta" required>
+          </div>
+
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="productoActivo" checked>
+            <label class="form-check-label" for="productoActivo">Disponible para la venta</label>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save me-1"></i>
+            Guardar
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+<!--end::Modal Producto-->
+
+<!-- =========================
+     LIBRERÍAS
+========================== -->
+
+<!-- OverlayScrollbars -->
+<script
+  src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
+  crossorigin="anonymous">
+</script>
+
+<!-- Popper -->
+<script
+  src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+  crossorigin="anonymous">
+</script>
+
+<!-- Bootstrap -->
+<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
+  crossorigin="anonymous">
+</script>
+
+<!-- =========================
+     CONFIGURACIÓN SIDEBAR
+========================== -->
+
+<script>
+  const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
+
+  const Default = {
+    scrollbarTheme: 'os-theme-light',
+    scrollbarAutoHide: 'leave',
+    scrollbarClickScroll: true,
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+
+    const sidebarWrapper =
+      document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+
+    const isMobile = window.innerWidth <= 992;
+
+    if (
+      sidebarWrapper &&
+      OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined &&
+      !isMobile
+    ) {
+      OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+        scrollbars: {
+          theme: Default.scrollbarTheme,
+          autoHide: Default.scrollbarAutoHide,
+          clickScroll: Default.scrollbarClickScroll,
+        },
+      });
+    }
+
+  });
+</script>
+
+<!-- =========================
+     TEMA CLARO / OSCURO
+========================== -->
+
+<script>
+  (() => {
+    'use strict';
+
+    const STORAGE_KEY = 'lte-theme';
+
+    const getStoredTheme = () => localStorage.getItem(STORAGE_KEY);
+
+    const setStoredTheme = (theme) =>
+      localStorage.setItem(STORAGE_KEY, theme);
+
+    const prefersDark = () =>
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    const getPreferredTheme = () => {
+      const stored = getStoredTheme();
+      if (stored) return stored;
+      return 'dark';
+    };
+
+    const setTheme = (theme) => {
+      const resolved =
+        theme === 'auto'
+          ? (prefersDark() ? 'dark' : 'light')
+          : theme;
+
+      document.documentElement.setAttribute(
+        'data-bs-theme',
+        resolved
+      );
+    };
+
+    setTheme(getPreferredTheme());
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      document
+        .querySelectorAll('[data-bs-theme-value]')
+        .forEach((toggle) => {
+
+          toggle.addEventListener('click', () => {
+
+            const theme =
+              toggle.getAttribute('data-bs-theme-value');
+
+            setStoredTheme(theme);
+
+            setTheme(theme);
+
+          });
+
+        });
+
+    });
+
+  })();
+</script>
+
+<!-- =========================
+     Paso 4: MÓDULO PRODUCTOS (API)
+========================== -->
+<script>
+  (() => {
+    'use strict';
+
+    // URL base de la API REST de productos.
+    const API_URL = '/api/productos';
+    const LIST_URL = '/api/productos/vista';
+
+    // Estado de la página
+    let productos = [];
+    let terminoBusqueda = '';
+
+    // Tabla
+    const tablaBody = document.getElementById('tablaProductosBody');
+
+    // Buscador
+    const inputBuscar = document.getElementById('txtBuscar');
+    const btnBuscar = document.getElementById('btnBuscar');
+
+    // Botón Nuevo
+    const btnNuevoProducto = document.getElementById('btnNuevoProducto');
+
+    // Tarjetas resumen
+    const statTotal = document.getElementById('statTotal');
+    const statSinStock = document.getElementById('statSinStock');
+    const statStockBajo = document.getElementById('statStockBajo');
+    const statValorInventario = document.getElementById('statValorInventario');
+
+    // Modal
+    const formProducto = document.getElementById('formProducto');
+    const modalProductoEl = document.getElementById('modalProducto');
+    const modalProducto = new bootstrap.Modal(modalProductoEl);
+    const modalProductoLabel = document.getElementById('modalProductoLabel');
+
+    // Campos
+    const inputId = document.getElementById('productoId');
+    const inputCodigo = document.getElementById('productoCodigo');
+    const inputNombre = document.getElementById('productoNombre');
+    const inputMarca = document.getElementById('productoMarca');
+    const inputCategoria = document.getElementById('productoCategoria');
+    const inputPresentacion = document.getElementById('productoPresentacion');
+    const inputUnidadMedida = document.getElementById('productoUnidadMedida');
+    const inputCantidad = document.getElementById('productoCantidad');
+    const inputStock = document.getElementById('productoStock');
+    const inputPrecio = document.getElementById('productoPrecio');
+    const inputPrecioVenta = document.getElementById('productoPrecioVenta');
+    const inputActivo = document.getElementById('productoActivo');
+
+    const parseId = (value) => value ? Number(value) : null;
+
+    const escaparHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (caracter) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    })[caracter]);
+
+    // Formatea un número como moneda simple (S/. 1,200.00).
+    const formatearPrecio = (valor) => {
+      const numero = Number(valor) || 0;
+      return numero.toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    };
+
+    // Devuelve "—" si no hay precio registrado (null, undefined o 0), o el precio formateado.
+    const renderPrecio = (valor) => {
+      if (valor === null || valor === undefined || Number(valor) === 0) {
+        return '—';
+      }
+      return `S/. ${formatearPrecio(valor)}`;
+    };
+
+    // Calcula el estado del stock: Sin Stock, Stock Bajo o Disponible.
+    const calcularEstado = (cantidadTotal, stockMinimo) => {
+
+      const cantidad = Number(cantidadTotal) || 0;
+      const minimo = Number(stockMinimo) || 0;
+
+      if (cantidad === 0) {
+        return { texto: 'Sin Stock', clase: 'text-bg-danger', icono: '🔴' };
+      }
+
+      if (cantidad <= minimo) {
+        return { texto: 'Stock Bajo', clase: 'text-bg-warning', icono: '🟡' };
+      }
+
+      return { texto: 'Disponible', clase: 'text-bg-success', icono: '🟢' };
+    };
+
+    // Pinta un mensaje de estado (carga, vacío o error) dentro de la tabla.
+    const renderMensaje = (mensaje, icono = 'bi-box-seam', esError = false) => {
+      tablaBody.innerHTML = `
+        <tr>
+          <td colspan="12" class="text-center py-5">
+            <i class="bi ${icono} fs-1 d-block mb-2 ${esError ? 'text-danger' : 'text-secondary'}"></i>
+            ${mensaje}
+          </td>
+        </tr>
+      `;
+    };
+
+    // Actualiza las tarjetas resumen (total, sin stock, stock bajo, valor de inventario).
+    const renderTarjetas = (lista) => {
+
+      let sinStock = 0;
+      let stockBajo = 0;
+      let valorInventario = 0;
+
+      lista.forEach((producto) => {
+
+        const estado = producto.activo === false
+          ? { texto: 'Inactivo', clase: 'text-bg-secondary', icono: '⚪' }
+          : calcularEstado(producto.cantidadTotal, producto.stockMinimo);
+
+        if (estado.texto === 'Sin Stock') sinStock++;
+        if (estado.texto === 'Stock Bajo') stockBajo++;
+
+        const cantidad = Number(producto.cantidadTotal) || 0;
+        const precio = Number(producto.ultimoPrecioCompra) || 0;
+
+        valorInventario += cantidad * precio;
+
+      });
+
+      statTotal.textContent = lista.length;
+      statSinStock.textContent = sinStock;
+      statStockBajo.textContent = stockBajo;
+      statValorInventario.textContent = `S/. ${formatearPrecio(valorInventario)}`;
+
+    };
+
+    // Dibuja las filas de productos en la tabla.
+    const renderTabla = (lista) => {
+
+      if (!lista.length) {
+        renderMensaje('No existen productos registrados.');
+        renderTarjetas(lista);
+        return;
+      }
+
+      tablaBody.innerHTML = lista.map((producto) => {
+
+        const estado = calcularEstado(producto.cantidadTotal, producto.stockMinimo);
+
+        return `
+          <tr>
+
+            <td>${escaparHtml(producto.codigo)}</td>
+
+            <td>${escaparHtml(producto.nombre)}</td>
+
+            <td>${escaparHtml(producto.nombreMarca ?? '—')}</td>
+
+            <td>${escaparHtml(producto.nombreCategoria)}</td>
+
+            <td>${escaparHtml(producto.nombrePresentacion ?? '—')}</td>
+
+            <td>${escaparHtml(producto.unidadMedida ?? '—')}</td>
+
+            <td class="text-end">${producto.cantidadTotal ?? 0}</td>
+
+            <td class="text-end">${producto.stockMinimo ?? 0}</td>
+
+            <td class="text-end">${renderPrecio(producto.ultimoPrecioCompra)}</td>
+            <td class="text-end">${renderPrecio(producto.precioVenta)}</td>
+
+            <td>
+              <span class="badge badge-estado ${estado.clase}">
+                ${estado.icono} ${estado.texto}
+              </span>
+            </td>
+
+            <td class="text-center">
+
+              <button
+                class="btn btn-outline-primary btn-sm me-1 btnEditar"
+                data-id="${producto.idproducto}"
+                title="Editar">
+                <i class="bi bi-pencil"></i>
+              </button>
+
+            </td>
+
+          </tr>
+        `;
+
+      }).join('');
+
+      renderTarjetas(lista);
+
+    };
+
+    // Filtra la lista de productos en memoria según el texto de búsqueda.
+    const filtrarProductos = () => {
+
+      if (!terminoBusqueda.trim()) {
+        return productos;
+      }
+
+      const termino = terminoBusqueda.trim().toLowerCase();
+
+      return productos.filter((producto) =>
+
+        String(producto.codigo ?? '').toLowerCase().includes(termino) ||
+        String(producto.nombre ?? '').toLowerCase().includes(termino) ||
+        String(producto.nombreCategoria ?? '').toLowerCase().includes(termino) ||
+        String(producto.nombreMarca ?? '').toLowerCase().includes(termino) ||
+        String(producto.nombrePresentacion ?? '').toLowerCase().includes(termino) ||
+        String(producto.unidadMedida ?? '').toLowerCase().includes(termino)
+
+      );
+
+    };
+
+    // Consulta GET /productos y actualiza la tabla.
+    const cargarProductos = async () => {
+
+      renderMensaje('Cargando productos...', 'bi-arrow-repeat');
+
+      try {
+
+        const respuesta = await fetch(LIST_URL);
+
+        if (!respuesta.ok) {
+          throw new Error(`Error HTTP ${respuesta.status}`);
+        }
+
+        productos = await respuesta.json();
+
+        renderTabla(filtrarProductos());
+
+      } catch (error) {
+
+        console.error('No se pudo cargar la lista de productos:', error);
+
+        renderMensaje(
+          'No se pudo conectar con la API de productos.',
+          'bi-exclamation-triangle',
+          true
+        );
+
+      }
+
+    };
+
+    // Limpia el formulario y lo deja listo para un producto nuevo.
+    const resetFormulario = () => {
+      formProducto.reset();
+      inputId.value = '';
+      inputActivo.checked = true;
+      modalProductoLabel.textContent = 'Nuevo Producto';
+    };
+
+    // Abre el modal en modo edición, precargando los datos del producto.
+    const abrirModalEditar = async (id) => {
+
+      const producto = productos.find(
+        (p) => String(p.idproducto) === String(id)
+      );
+
+      if (!producto) return;
+
+      try {
+        const respuesta = await fetch(`${API_URL}/${id}`);
+
+        if (!respuesta.ok) {
+          throw new Error(`Error HTTP ${respuesta.status}`);
+        }
+
+        const detalle = await respuesta.json();
+        inputId.value = detalle.idproducto;
+        inputCodigo.value = detalle.codigo ?? '';
+        inputNombre.value = detalle.nombre ?? '';
+        inputMarca.value = detalle.idmarca ?? '';
+        inputCategoria.value = detalle.idcategoria ?? '';
+        inputPresentacion.value = detalle.idpresentacion ?? '';
+        inputUnidadMedida.value = detalle.idunidadMedida ?? '';
+        inputCantidad.value = detalle.cantidadTotal ?? 0;
+        inputStock.value = detalle.stockMinimo ?? 0;
+        inputPrecio.value = detalle.ultimoPrecioCompra ?? '';
+        inputPrecioVenta.value = detalle.precioVenta ?? '';
+        inputActivo.checked = detalle.activo !== false;
+
+        modalProductoLabel.textContent = 'Editar Producto';
+
+        modalProducto.show();
+      } catch (error) {
+        console.error('No se pudo cargar el producto para editar:', error);
+        window.showAppToast(error.message || 'No se pudieron cargar los datos del producto.', 'danger');
+      }
+    };
+
+    // Envía el formulario: crea (POST) o actualiza (PUT) un producto.
+    const guardarProducto = async (event) => {
+
+      event.preventDefault();
+
+      const id = inputId.value;
+
+      const payload = {
+        codigo: inputCodigo.value.trim(),
+        nombre: inputNombre.value.trim(),
+        idmarca: parseId(inputMarca.value),
+        idcategoria: parseId(inputCategoria.value),
+        idpresentacion: parseId(inputPresentacion.value),
+        idunidadMedida: parseId(inputUnidadMedida.value),
+        cantidadTotal: Number(inputCantidad.value),
+        stockMinimo: Number(inputStock.value),
+        ultimoPrecioCompra: inputPrecio.value ? Number(inputPrecio.value) : null,
+        precioVenta: Number(inputPrecioVenta.value),
+        activo: inputActivo.checked,
+      };
+
+      const esEdicion = Boolean(id);
+
+      try {
+
+        const respuesta = await fetch(
+          esEdicion ? `${API_URL}/${id}` : API_URL,
+          {
+            method: esEdicion ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }
+        );
+
+        if (!respuesta.ok) {
+          throw new Error(`Error HTTP ${respuesta.status}`);
+        }
+
+        modalProducto.hide();
+        resetFormulario();
+
+        await cargarProductos();
+
+      } catch (error) {
+        console.error('No se pudo guardar el producto:', error);
+        window.showAppToast(error.message || 'No se pudo guardar el producto. Verifica la conexión con la API.', 'danger');
+      }
+
+    };
+
+    // ----- Eventos -----
+
+    btnNuevoProducto.addEventListener('click', () => {
+      resetFormulario();
+      modalProducto.show();
+    });
+
+    formProducto.addEventListener('submit', guardarProducto);
+
+    btnBuscar.addEventListener('click', () => {
+      terminoBusqueda = inputBuscar.value;
+      renderTabla(filtrarProductos());
+    });
+
+    inputBuscar.addEventListener('input', () => {
+      terminoBusqueda = inputBuscar.value;
+      renderTabla(filtrarProductos());
+    });
+
+    inputBuscar.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        btnBuscar.click();
+      }
+    });
+
+    // Delegación de eventos para editar cada fila.
+    tablaBody.addEventListener('click', (event) => {
+
+      const btnEditar = event.target.closest('.btnEditar');
+
+      if (btnEditar) {
+        abrirModalEditar(btnEditar.dataset.id);
+      }
+
+    });
+
+    // Limpiar el formulario cada vez que el modal se cierra.
+    modalProductoEl.addEventListener('hidden.bs.modal', resetFormulario);
+
+    // ----- Carga inicial -----
+    cargarProductos();
+
+  })();
+</script>
+
+
+</body>
+</html>

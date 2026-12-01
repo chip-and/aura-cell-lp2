@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+target
+uploads
+backups
+ssl
+output
+tmp
+entregables
+repair-doctor

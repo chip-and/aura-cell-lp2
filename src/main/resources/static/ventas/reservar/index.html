@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consulta celulares disponibles y envía una solicitud de reserva a nuestra tienda.">
+  <title>Catálogo y reservas | Tienda</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <style>
+    :root { --ink: #14213d; --muted: #64748b; --line: #e2e8f0; --brand: #155eef; }
+    body { color: var(--ink); background: #f6f8fc; }
+    .shop-header { border-bottom: 1px solid var(--line); background: #fff; }
+    .shop-brand { color: var(--ink); font-weight: 800; letter-spacing: -.03em; }
+    .shop-hero { padding: clamp(2rem, 6vw, 4.5rem) 0; background: radial-gradient(circle at 85% 20%, #dbeafe 0, transparent 30%), linear-gradient(135deg, #fff, #eff6ff); }
+    .hero-pill { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .75rem; border: 1px solid #bfdbfe; border-radius: 999px; color: #1d4ed8; background: #eff6ff; font-size: .85rem; font-weight: 700; }
+    .hero-title { max-width: 720px; margin: 1rem 0; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 850; letter-spacing: -.055em; line-height: 1.06; }
+    .hero-copy { max-width: 620px; color: var(--muted); font-size: 1.08rem; line-height: 1.7; }
+    .shop-section { padding: 2.5rem 0; }
+    .section-heading { margin-bottom: 1.25rem; }
+    .section-heading h2 { font-weight: 800; letter-spacing: -.03em; }
+    .product-card { height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 8px 25px rgba(15, 23, 42, .045); transition: transform .18s ease, box-shadow .18s ease; }
+    .product-card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(15, 23, 42, .09); }
+    .product-image { height: 205px; display: grid; place-items: center; overflow: hidden; background: #f1f5f9; }
+    .product-image img { width: 100%; height: 100%; object-fit: contain; padding: 14px; }
+    .product-placeholder { color: #94a3b8; font-size: 3rem; }
+    .product-body { padding: 1.1rem; }
+    .product-brand { color: var(--muted); font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .product-availability { display: inline-flex; margin: .45rem 0 .25rem; }
+    .product-name { min-height: 3rem; margin: .25rem 0 .45rem; font-size: 1.08rem; font-weight: 750; }
+    .product-description { display: -webkit-box; min-height: 2.8rem; overflow: hidden; color: var(--muted); font-size: .9rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .product-price { margin: .85rem 0; font-size: 1.2rem; font-weight: 800; }
+    .reservation-panel { position: sticky; top: 1rem; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 8px 25px rgba(15, 23, 42, .045); }
+    .reservation-panel .card-header { padding: 1.15rem 1.25rem; border-bottom: 1px solid var(--line); background: transparent; }
+    .reservation-panel .card-body { padding: 1.25rem; }
+    .form-control, .form-select { min-height: 44px; border-color: #cbd5e1; border-radius: 9px; }
+    .form-control:focus, .form-select:focus { border-color: #60a5fa; box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12); }
+    .consent-label { color: #475569; font-size: .88rem; line-height: 1.5; }
+    .notice { border-radius: 12px; }
+    .payment-card { border: 1px solid #bfdbfe; border-radius: 16px; box-shadow: 0 8px 25px rgba(15, 23, 42, .05); }
+    .qr-image { width: min(100%, 270px); height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+    .shop-footer { padding: 1.5rem 0; border-top: 1px solid var(--line); color: var(--muted); background: #fff; font-size: .9rem; }
+    :focus-visible { outline: 3px solid rgba(21, 94, 239, .45); outline-offset: 2px; }
+    @media (max-width: 991px) { .reservation-panel { position: static; } }
+  </style>
+</head>
+<body>
+<header class="shop-header">
+  <div class="container py-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
+    <a class="shop-brand text-decoration-none" href="/ventas/reservar/index.html"><i class="bi bi-phone me-2 text-primary" aria-hidden="true"></i>Tienda de celulares</a>
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      <a class="btn btn-outline-primary" href="#catalogo">Ver catálogo</a>
+      <a class="btn btn-primary" href="/ventas/login/index.html"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Iniciar sesión</a>
+    </div>
+  </div>
+</header>
+<section class="shop-hero">
+  <div class="container">
+    <span class="hero-pill"><i class="bi bi-shield-check" aria-hidden="true"></i> Atención directa de la tienda</span>
+    <h1 class="hero-title">Encuentra tu próximo celular. Nosotros confirmamos la disponibilidad.</h1>
+    <p class="hero-copy mb-0">Explora el catálogo, reserva un modelo disponible por cinco horas y elige cómo pagar. La tienda verificará el abono antes de confirmar el pago y descontar el stock.</p>
+  </div>
+</section>
+<main class="container shop-section" id="catalogo">
+  <div id="notice" class="alert d-none notice" role="status" aria-live="polite"></div>
+  <section id="paymentPanel" class="card payment-card d-none mb-4" aria-labelledby="paymentPanelTitle">
+    <div class="card-body p-4">
+      <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start mb-3">
+        <div><span class="badge text-bg-warning mb-2">Pago pendiente de verificación</span><h2 id="paymentPanelTitle" class="h4 fw-bold mb-1">Completa tu reserva</h2><p class="text-secondary mb-0">Reserva <strong id="reservationCode"></strong> · Total <strong id="reservationAmount"></strong></p></div>
+        <div class="text-end"><div class="small text-secondary">Válida hasta</div><strong id="reservationExpiry"></strong></div>
+      </div>
+      <div class="row g-4 align-items-start">
+        <div class="col-md-5 text-center" id="yapePanel"><p class="fw-semibold mb-2">Paga con Yape</p><p>El pago por QR se habilita únicamente con una cuenta comercial configurada.</p><p class="small text-secondary mt-2 mb-0">También puedes yapear al <strong>910 563 151</strong>.</p></div>
+        <div class="col-md-7">
+          <form id="paymentReportForm">
+            <div class="mb-3"><label class="form-label fw-semibold" for="customerPaymentMethod">Método de pago</label><select id="customerPaymentMethod" class="form-select" required><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TRANSFERENCIA">Transferencia bancaria</option><option value="TARJETA_CREDITO">Tarjeta de crédito</option><option value="TARJETA_DEBITO">Tarjeta de débito</option><option value="EFECTIVO">Efectivo en tienda</option><option value="OTRO">Otro</option></select></div>
+            <p id="paymentInstructions" class="small text-secondary" role="status">Escanea el QR o envía el pago al número indicado. La reserva queda pendiente hasta que ventas verifique el abono.</p>
+            <div class="mb-3" id="paymentReferenceGroup"><label class="form-label fw-semibold" for="customerPaymentReference">Número de operación o referencia</label><input id="customerPaymentReference" class="form-control" maxlength="100" minlength="2" required placeholder="Escribe el código que aparece en el comprobante"></div>
+            <div class="mb-3 d-none" id="cardLast4Group"><label class="form-label fw-semibold" for="cardLast4">Últimos 4 dígitos de la tarjeta</label><input id="cardLast4" class="form-control" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="1234" aria-describedby="cardPrivacy"><div id="cardPrivacy" class="form-text">Escribe solo los últimos cuatro. Nunca ingreses el número completo ni el código de seguridad.</div></div>
+            <button class="btn btn-primary" id="reportPayment" type="submit"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Informar que pagué</button>
+            <p class="small text-secondary mt-2 mb-0">Avisaremos a ventas y al administrador. El stock se actualiza después de que confirmen el pago.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="row g-4 align-items-start">
+    <section class="col-lg-8" aria-labelledby="catalogHeading">
+      <div class="section-heading d-flex justify-content-between align-items-end gap-3">
+        <div><h2 class="h3 mb-1" id="catalogHeading">Catálogo de celulares</h2><p class="text-secondary mb-0">Los modelos agotados aparecen marcados como no disponibles.</p></div>
+        <span id="catalogCount" class="badge rounded-pill text-bg-light border"></span>
+      </div>
+      <div id="catalog" class="row g-3" aria-live="polite"><div class="col-12 text-secondary py-4">Cargando catálogo…</div></div>
+    </section>
+    <aside class="col-lg-4" aria-labelledby="reservationHeading">
+      <section class="reservation-panel card">
+        <div class="card-header"><h2 class="h5 fw-bold mb-1" id="reservationHeading">Solicitar una reserva</h2><p class="text-secondary small mb-0">Completa tus datos y te contactaremos.</p></div>
+        <form id="reservationForm">
+          <div class="card-body">
+            <div class="mb-3"><label for="nombre" class="form-label fw-semibold">Nombre completo</label><input class="form-control" id="nombre" name="nombre" autocomplete="name" minlength="2" maxlength="120" aria-describedby="nombreAyuda" required><div id="nombreAyuda" class="form-text">Usa letras, espacios, apóstrofos o guiones; no se permiten números.</div></div>
+            <div class="mb-3"><label for="telefono" class="form-label fw-semibold">Teléfono / WhatsApp</label><input class="form-control" id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="numeric" minlength="7" maxlength="15" pattern="[0-9]{7,15}" title="Ingresa solo números, entre 7 y 15 dígitos." required><div class="form-text">Solo números. Si estás fuera de Perú, incluye el código de país sin el signo +.</div></div>
+            <div class="mb-3"><label for="email" class="form-label fw-semibold">Correo (opcional)</label><input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="150"></div>
+            <div class="mb-3"><label for="celular" class="form-label fw-semibold">Celular de interés</label><select class="form-select" id="celular" name="idCelular" required><option value="">Selecciona un modelo</option></select></div>
+            <div class="mb-3"><label for="cantidad" class="form-label fw-semibold">Cantidad</label><select class="form-select" id="cantidad" name="cantidad" required><option value="1">1 unidad</option><option value="2">2 unidades</option><option value="3">3 unidades</option><option value="4">4 unidades</option><option value="5">5 unidades</option></select></div>
+            <div class="mb-3"><label for="comentario" class="form-label fw-semibold">Comentario (opcional)</label><textarea class="form-control" id="comentario" name="comentario" rows="3" maxlength="500" placeholder="Color, consulta o preferencia"></textarea></div>
+            <div class="honeypot" aria-hidden="true"><label for="sitioWeb">Deja este campo vacío</label><input id="sitioWeb" name="sitioWeb" tabindex="-1" autocomplete="off"></div>
+            <div class="form-check mb-3"><input class="form-check-input" id="aceptaContacto" type="checkbox" required><label class="form-check-label consent-label" for="aceptaContacto">Acepto que la tienda me contacte por WhatsApp o llamada para responder a esta solicitud.</label></div>
+            <p class="small text-secondary">La reserva se mantiene por cinco horas. El stock se descuenta únicamente cuando la tienda verifica el pago.</p>
+            <button class="btn btn-primary btn-lg w-100" id="submitRequest" type="submit"><i class="bi bi-send me-2" aria-hidden="true"></i>Reservar y continuar al pago</button>
+          </div>
+        </form>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer class="shop-footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span>¿Prefieres atención presencial? Visítanos en tienda.</span><span>La solicitud está sujeta a confirmación.</span></div></footer>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let products = [];
+  let activeReservation = null;
+  const money = value => `S/ ${Number(value || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const nombrePattern = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u;
+  const telefonoPattern = /^[0-9]{7,15}$/;
+  function showNotice(message, type = 'info') { const node = $('notice'); node.textContent = message; node.className = `alert alert-${type} notice`; node.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  async function readJson(url, options) { const response = await fetch(url, options); const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.error || body.message || `No se pudo completar la solicitud (${response.status}).`); return body; }
+  function safeImageUrl(value) {
+    if (!value) return null;
+    try { const url = new URL(value, window.location.origin); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; }
+    catch { return null; }
+  }
+  function makeProductCard(product) {
+    const column = document.createElement('div'); column.className = 'col-sm-6';
+    const card = document.createElement('article'); card.className = 'product-card';
+    const media = document.createElement('div'); media.className = 'product-image';
+    const imageUrl = safeImageUrl(product.imagen);
+    if (imageUrl) { const image = document.createElement('img'); image.src = imageUrl; image.alt = `Imagen de ${product.modelo}`; image.loading = 'lazy'; image.onerror = () => { const placeholder = document.createElement('i'); placeholder.className = 'bi bi-phone product-placeholder'; placeholder.setAttribute('aria-hidden', 'true'); media.replaceChildren(placeholder); }; media.appendChild(image); }
+    else { const placeholder = document.createElement('i'); placeholder.className = 'bi bi-phone product-placeholder'; placeholder.setAttribute('aria-hidden', 'true'); media.appendChild(placeholder); }
+    const body = document.createElement('div'); body.className = 'product-body';
+    const brand = document.createElement('div'); brand.className = 'product-brand'; brand.textContent = product.marca || 'Celular';
+    const availability = document.createElement('span'); availability.className = `badge product-availability ${product.disponible ? 'text-bg-success' : 'text-bg-secondary'}`; availability.textContent = product.disponible ? 'Disponible para reserva' : 'Agotado';
+    const name = document.createElement('h3'); name.className = 'product-name'; name.textContent = product.modelo || 'Modelo';
+    const description = document.createElement('p'); description.className = 'product-description'; description.textContent = product.descripcion || 'Consulta con la tienda para conocer más detalles.';
+    const price = document.createElement('div'); price.className = 'product-price'; price.textContent = money(product.precio);
+    const button = document.createElement('button'); button.type = 'button'; button.className = `btn ${product.disponible ? 'btn-outline-primary' : 'btn-light'} w-100`; button.textContent = product.disponible ? 'Solicitar este modelo' : 'Agotado'; button.disabled = !product.disponible;
+    if (product.disponible) button.addEventListener('click', () => { $('celular').value = String(product.idCelular); $('reservationHeading').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('nombre').focus({ preventScroll: true }); });
+    body.append(brand, availability, name, description, price, button); card.append(media, body); column.appendChild(card); return column;
+  }
+  async function loadCatalog() {
+    try {
+      products = await readJson('/api/publico/celulares');
+      const catalog = $('catalog'), select = $('celular'); catalog.replaceChildren();
+      select.replaceChildren(new Option('Selecciona un modelo', ''));
+      products.forEach(product => { const option = new Option(`${product.marca || ''} ${product.modelo} · ${money(product.precio)}${product.disponible ? '' : ' · Agotado'}`.trim(), product.idCelular); option.disabled = !product.disponible; select.add(option); catalog.appendChild(makeProductCard(product)); });
+      $('catalogCount').textContent = `${products.length} ${products.length === 1 ? 'modelo' : 'modelos'}`;
+      if (!products.length) { const empty = document.createElement('div'); empty.className = 'col-12 text-secondary py-4'; empty.textContent = 'Por el momento no hay productos activos para mostrar.'; catalog.appendChild(empty); }
+    } catch (error) { $('catalog').textContent = error.message; $('catalog').className = 'text-danger py-4'; }
+  }
+  function paymentMethodChanged() {
+    const method = $('customerPaymentMethod').value;
+    const isCard = method === 'TARJETA_CREDITO' || method === 'TARJETA_DEBITO';
+    $('cardLast4Group').classList.toggle('d-none', !isCard);
+    $('cardLast4').required = isCard;
+    $('cardLast4').value = '';
+    $('yapePanel').classList.toggle('d-none', method !== 'YAPE');
+    $('paymentReferenceGroup').classList.toggle('d-none', method === 'EFECTIVO');
+    $('customerPaymentReference').required = method !== 'EFECTIVO';
+    $('customerPaymentReference').value = method === 'EFECTIVO' ? 'Pago en tienda' : '';
+    const help = {
+      YAPE: 'Escanea el QR o envía el pago al número indicado. La reserva queda pendiente hasta que ventas verifique el abono.',
+      PLIN: 'Confirma con la tienda el número habilitado para Plin antes de pagar. Informa el número de operación para que ventas lo verifique.',
+      TRANSFERENCIA: 'Realiza la transferencia a la cuenta indicada por la tienda y escribe su número de operación.',
+      TARJETA_CREDITO: 'Paga con tarjeta en la terminal de la tienda. Solo solicitamos los últimos cuatro dígitos; no ingreses el número completo ni el CVV.',
+      TARJETA_DEBITO: 'Paga con tarjeta en la terminal de la tienda. Solo solicitamos los últimos cuatro dígitos; no ingreses el número completo ni el CVV.',
+      EFECTIVO: 'Paga en la tienda e informa el pago aquí. Muestra tu código de reserva al vendedor.',
+      OTRO: 'Coordina el método con la tienda y escribe una referencia que permita verificar el pago.'
+    };
+    $('paymentInstructions').textContent = help[method] || help.YAPE;
+  }
+  $('nombre').addEventListener('input', () => {
+    const value = $('nombre').value.trim();
+    const length = Array.from(value).length;
+    $('nombre').setCustomValidity(!value || (length >= 2 && length <= 120 && nombrePattern.test(value))
+      ? '' : 'Escribe un nombre de 2 a 120 caracteres, solo con letras, espacios, apóstrofos o guiones.');
+  });
+  $('nombre').addEventListener('blur', () => { $('nombre').value = $('nombre').value.trim(); });
+  $('telefono').addEventListener('input', () => {
+    const value = $('telefono').value.trim();
+    $('telefono').setCustomValidity(!value || telefonoPattern.test(value)
+      ? '' : 'Ingresa solo números, entre 7 y 15 dígitos. Escribe el código de país sin el signo +.');
+  });
+  $('reservationForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!$('reservationForm').reportValidity()) return;
+    const button = $('submitRequest'); button.disabled = true; button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Enviando…';
+    const payload = { nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim(), email: $('email').value.trim() || null, idCelular: Number($('celular').value), cantidad: Number($('cantidad').value), comentario: $('comentario').value.trim() || null, aceptaContacto: $('aceptaContacto').checked, sitioWeb: $('sitioWeb').value };
+    try {
+      const result = await readJson('/api/publico/solicitudes-reserva', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!result.codigoSolicitud) { showNotice(result.mensaje, 'success'); $('reservationForm').reset(); return; }
+      activeReservation = { codigo: result.codigoSolicitud, telefono: payload.telefono };
+      $('reservationCode').textContent = result.codigoSolicitud;
+      $('reservationAmount').textContent = money(result.montoEsperado);
+      $('reservationExpiry').textContent = new Date(result.fechaExpiracion).toLocaleString('es-PE', { dateStyle: 'full', timeStyle: 'short' });
+      $('paymentPanel').classList.remove('d-none');
+      $('reservationForm').reset(); paymentMethodChanged();
+      showNotice(`${result.mensaje} Código: ${result.codigoSolicitud}.`, 'success');
+      $('paymentPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) { showNotice(error.message, 'danger'); }
+    finally { button.disabled = false; button.innerHTML = '<i class="bi bi-send me-2" aria-hidden="true"></i>Reservar y continuar al pago'; }
+  });
+  $('customerPaymentMethod').addEventListener('change', paymentMethodChanged);
+  $('cardLast4').addEventListener('input', () => { $('cardLast4').value = $('cardLast4').value.replace(/\D/g, '').slice(0, 4); });
+  $('paymentReportForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!activeReservation || !$('paymentReportForm').reportValidity()) return;
+    const method = $('customerPaymentMethod').value;
+    const payload = {
+      telefono: activeReservation.telefono,
+      metodoPago: method,
+      referenciaPago: $('customerPaymentReference').value.trim(),
+      ultimos4Tarjeta: method === 'TARJETA_CREDITO' || method === 'TARJETA_DEBITO' ? $('cardLast4').value : null
+    };
+    const button = $('reportPayment'); button.disabled = true;
+    try {
+      const result = await readJson(`/api/publico/solicitudes-reserva/${encodeURIComponent(activeReservation.codigo)}/pago`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      showNotice(`${result.mensaje} Código: ${activeReservation.codigo}.`, 'success');
+      $('paymentPanelTitle').textContent = 'Pago informado a la tienda';
+      $('paymentPanel').querySelector('.badge').textContent = 'Esperando verificación de ventas';
+      $('paymentReportForm').querySelectorAll('input, select, button').forEach(field => { field.disabled = true; });
+    } catch (error) { showNotice(error.message, 'danger'); button.disabled = false; }
+  });
+  loadCatalog();
+  paymentMethodChanged();
+})();
+</script>
+</body>
+</html>

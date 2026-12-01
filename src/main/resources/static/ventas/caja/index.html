@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caja diaria | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+  <style>
+    .cash-stat{height:100%;border:1px solid var(--bs-border-color);border-radius:14px;padding:18px;background:var(--bs-body-bg)}
+    .cash-stat span{color:var(--bs-secondary-color);font-size:.85rem}.cash-stat strong{display:block;margin-top:8px;font-size:1.35rem}
+    .cash-dialog{width:min(100% - 28px,620px);max-height:90vh;overflow:auto;padding:0;border:1px solid var(--bs-border-color);border-radius:16px;color:var(--bs-body-color);background:var(--bs-body-bg);box-shadow:0 24px 80px #0008}
+    .cash-dialog::backdrop{background:#020617b3;backdrop-filter:blur(3px)}
+    .cash-dialog-head,.cash-dialog-foot{position:sticky;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--bs-body-bg)}
+    .cash-dialog-head{top:0;border-bottom:1px solid var(--bs-border-color)}.cash-dialog-foot{bottom:0;justify-content:flex-end;border-top:1px solid var(--bs-border-color)}.cash-dialog-body{padding:20px}
+    .cash-empty{border:1px dashed var(--bs-border-color);border-radius:14px;padding:28px;text-align:center}
+  </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body"><div class="container-fluid"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Ventas celulares</a><span class="navbar-text text-secondary">Control de caja</span></div></nav>
+  <main class="app-main">
+    <div class="app-content-header"><div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2"><div><h1>Caja diaria</h1><p class="text-secondary mb-0">Apertura, movimientos, ventas y cierre con diferencia por moneda.</p></div><button id="refresh" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button></div></div>
+    <div class="app-content"><div class="container-fluid">
+      <div id="notice" class="alert d-none" role="status"></div>
+      <div id="accessMessage" class="alert alert-info">Cargando información de caja…</div>
+      <section id="openPanel" class="card" hidden><div class="card-header"><h2 class="card-title fw-bold"><i class="bi bi-unlock me-2"></i>Abrir turno</h2></div><div class="card-body"><p class="text-secondary">Registra el efectivo inicial que queda en caja. Si trabajas con dólares, también puedes indicar el fondo inicial en USD.</p><form id="openForm"><div class="row g-3"><div class="col-md-6"><label class="form-label" for="openingPen">Fondo inicial (S/)</label><input class="form-control" id="openingPen" type="number" min="0" step="0.01" value="0" required></div><div class="col-md-6"><label class="form-label" for="openingUsd">Fondo inicial (USD)</label><input class="form-control" id="openingUsd" type="number" min="0" step="0.01" value="0" required></div><div class="col-12"><label class="form-label" for="openingNotes">Observaciones</label><textarea class="form-control" id="openingNotes" maxlength="500" rows="2"></textarea></div><div class="col-12"><button id="openSubmit" class="btn btn-primary"><i class="bi bi-unlock me-1"></i>Abrir caja</button></div></div></form></div></section>
+      <section id="activePanel" hidden>
+        <div class="card cash-hero mb-3"><div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3"><div><span class="badge text-bg-success mb-2"><i class="bi bi-circle-fill me-1"></i>CAJA ABIERTA</span><h2 class="h5 mb-1">Turno #<span id="turnId">—</span></h2><div class="text-secondary">Abierta por <strong id="openedBy">—</strong> · <span id="openedAt">—</span></div></div><div class="d-flex flex-wrap gap-2"><button id="newMovement" class="btn btn-outline-primary" hidden><i class="bi bi-arrow-left-right me-1"></i>Registrar ingreso / egreso</button><button id="closeCash" class="btn btn-danger"><i class="bi bi-lock me-1"></i>Cerrar turno</button></div></div></div>
+        <div id="balances" class="row g-3 mb-3"></div>
+        <section class="card"><div class="card-header d-flex justify-content-between align-items-center"><h2 class="card-title fw-bold"><i class="bi bi-list-ul me-2"></i>Movimientos del turno</h2><span id="movementCount" class="badge text-bg-secondary">0</span></div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Concepto</th><th>Medio</th><th>Usuario</th><th class="text-end">Importe</th></tr></thead><tbody id="movementRows"></tbody></table></div></section>
+      </section>
+      <section id="historyPanel" class="card mt-4" hidden><div class="card-header"><h2 class="card-title fw-bold"><i class="bi bi-clock-history me-2"></i>Turnos recientes</h2></div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Turno</th><th>Apertura</th><th>Abierta por</th><th>Cierre</th><th>Estado</th><th>Diferencia efectivo PEN</th><th></th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+    </div></div>
+  </main>
+</div>
+
+<dialog id="movementDialog" class="cash-dialog"><form id="movementForm"><div class="cash-dialog-head"><h2 class="h5 mb-0">Registrar movimiento manual</h2><button type="button" class="btn-close" data-close="movementDialog" aria-label="Cerrar"></button></div><div class="cash-dialog-body"><div class="row g-3"><div class="col-md-6"><label class="form-label" for="movementType">Tipo</label><select class="form-select" id="movementType" required><option value="INGRESO">Ingreso</option><option value="EGRESO">Egreso</option></select></div><div class="col-md-6"><label class="form-label" for="movementMethod">Medio</label><select class="form-select" id="movementMethod" required><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option><option value="CHEQUE">Cheque</option><option value="OTRO">Otro</option></select></div><div class="col-md-6"><label class="form-label" for="movementCurrency">Moneda</label><select class="form-select" id="movementCurrency"><option value="PEN">PEN · Soles</option><option value="USD">USD · Dólares</option></select></div><div class="col-md-6"><label class="form-label" for="movementAmount">Importe</label><input class="form-control" id="movementAmount" type="number" min="0.01" step="0.01" required></div><div class="col-12"><label class="form-label" for="movementConcept">Motivo</label><input class="form-control" id="movementConcept" maxlength="180" minlength="3" placeholder="Ej. compra de útiles o ingreso adicional" required></div></div></div><div class="cash-dialog-foot"><button type="button" class="btn btn-light" data-close="movementDialog">Cancelar</button><button class="btn btn-primary">Guardar movimiento</button></div></form></dialog>
+
+<dialog id="closeDialog" class="cash-dialog"><form id="closeForm"><div class="cash-dialog-head"><h2 class="h5 mb-0">Cerrar turno de caja</h2><button type="button" class="btn-close" data-close="closeDialog" aria-label="Cerrar"></button></div><div class="cash-dialog-body"><p class="text-secondary">Cuenta solo el efectivo físico. El sistema comparará el conteo con las ventas, el fondo inicial y los egresos en efectivo.</p><div class="row g-3"><div class="col-md-6"><label class="form-label" for="countPen">Efectivo contado (S/)</label><input class="form-control" id="countPen" type="number" min="0" step="0.01" required></div><div class="col-md-6"><label class="form-label" for="expectedPen">Esperado (S/)</label><input class="form-control" id="expectedPen" readonly></div><div class="col-md-6"><label class="form-label" for="countUsd">Efectivo contado (USD)</label><input class="form-control" id="countUsd" type="number" min="0" step="0.01" required></div><div class="col-md-6"><label class="form-label" for="expectedUsd">Esperado (USD)</label><input class="form-control" id="expectedUsd" readonly></div><div class="col-12"><label class="form-label" for="closingNotes">Observaciones del cierre</label><textarea class="form-control" id="closingNotes" maxlength="500" rows="2"></textarea></div></div><div id="differencePreview" class="alert alert-secondary mt-3 mb-0">Ingresa el efectivo contado para revisar la diferencia.</div></div><div class="cash-dialog-foot"><button type="button" class="btn btn-light" data-close="closeDialog">Cancelar</button><button class="btn btn-danger">Confirmar cierre</button></div></form></dialog>
+
+<dialog id="historyDialog" class="cash-dialog"><div class="cash-dialog-head"><div><h2 id="historyTitle" class="h5 mb-1">Detalle del turno</h2><div id="historySubtitle" class="small text-secondary"></div></div><button type="button" class="btn-close" data-close="historyDialog" aria-label="Cerrar"></button></div><div class="cash-dialog-body"><div id="historySummary" class="row g-2 mb-3"></div><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Medio</th><th>Registrado por</th><th class="text-end">Importe</th></tr></thead><tbody id="historyDetailRows"></tbody></table></div></div><div class="cash-dialog-foot"><button type="button" class="btn btn-light" data-close="historyDialog">Cerrar</button></div></dialog>
+
+<script>
+(() => {
+  const api='/api/caja';
+  const money=(value,currency='PEN')=>new Intl.NumberFormat('es-PE',{style:'currency',currency:currency==='USD'?'USD':'PEN'}).format(Number(value||0));
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let current=null, role=null;
+  const notice=document.getElementById('notice');
+  const showNotice=(message,type='success')=>{notice.textContent=message;notice.className=`alert alert-${type}`;notice.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  const errorFrom=async response=>{const data=await response.json().catch(()=>({}));throw new Error(data.error||data.message||`Error HTTP ${response.status}`);};
+  const date=value=>value?new Intl.DateTimeFormat('es-PE',{dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'—';
+
+  function renderCaja(caja){
+    current=caja;
+    const opened=Boolean(caja);
+    document.getElementById('accessMessage').hidden=true;
+    document.getElementById('openPanel').hidden=opened;
+    document.getElementById('activePanel').hidden=!opened;
+    document.getElementById('historyPanel').hidden=role!=='ADMIN';
+    if(opened){
+      document.getElementById('turnId').textContent=caja.id;
+      document.getElementById('openedBy').textContent=caja.abiertaPor;
+      document.getElementById('openedAt').textContent=date(caja.fechaApertura);
+      document.getElementById('newMovement').hidden=role!=='ADMIN';
+      const balances=document.getElementById('balances');
+      balances.innerHTML=caja.saldos.map(s=>`<div class="col-sm-6 col-xl-3"><div class="cash-stat"><span>Ingresos · ${esc(s.moneda)}</span><strong>${money(s.ingresos,s.moneda)}</strong></div></div><div class="col-sm-6 col-xl-3"><div class="cash-stat"><span>Egresos · ${esc(s.moneda)}</span><strong>${money(s.egresos,s.moneda)}</strong></div></div><div class="col-sm-6 col-xl-3"><div class="cash-stat"><span>Efectivo esperado · ${esc(s.moneda)}</span><strong>${money(s.efectivoEsperado,s.moneda)}</strong></div></div><div class="col-sm-6 col-xl-3"><div class="cash-stat"><span>Saldo neto · ${esc(s.moneda)}</span><strong>${money(s.saldoNeto,s.moneda)}</strong></div></div>`).join('');
+      const rows=document.getElementById('movementRows');
+      document.getElementById('movementCount').textContent=`${caja.movimientos.length} últimos`;
+      rows.innerHTML=caja.movimientos.length?caja.movimientos.map(m=>`<tr><td>${esc(date(m.fecha))}</td><td><span class="badge ${m.tipo==='INGRESO'?'text-bg-success':'text-bg-danger'}">${esc(m.tipo)}</span></td><td>${esc(m.concepto)}${m.idVenta?`<small class="d-block text-secondary">Venta #${esc(m.idVenta)}</small>`:''}</td><td>${esc(m.metodoPago)} · ${esc(m.moneda)}</td><td>${esc(m.registradoPor)}</td><td class="text-end fw-semibold">${money(m.monto,m.moneda)}</td></tr>`).join(''):'<tr><td colspan="6" class="text-center text-secondary py-4">Sin movimientos todavía.</td></tr>';
+    }
+  }
+
+  async function load(){
+    try{
+      const response=await fetch(`${api}/actual`);
+      if(response.status===204){renderCaja(null);}else{if(!response.ok)await errorFrom(response);renderCaja(await response.json());}
+      if(role==='ADMIN')await loadHistory();
+    }catch(error){showNotice(error.message,'danger');document.getElementById('accessMessage').hidden=false;document.getElementById('accessMessage').textContent=error.message;}
+  }
+
+  async function loadHistory(){
+    const rows=document.getElementById('historyRows');
+    try{
+      const response=await fetch(api);if(!response.ok)await errorFrom(response);
+      const list=await response.json();
+      rows.innerHTML=list.length?list.map(c=>{const pen=c.saldos.find(s=>s.moneda==='PEN');return `<tr><td>#${c.id}</td><td>${esc(date(c.fechaApertura))}</td><td>${esc(c.abiertaPor)}</td><td>${esc(date(c.fechaCierre))}</td><td><span class="badge ${c.estado==='ABIERTA'?'text-bg-success':'text-bg-secondary'}">${esc(c.estado)}</span></td><td>${c.estado==='CERRADA'?money(pen?.diferencia,'PEN'):'—'}</td><td>${c.estado==='CERRADA'?`<button class="btn btn-outline-primary btn-sm" data-detail="${c.id}">Ver detalle</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="7" class="text-center text-secondary py-4">Aún no hay turnos cerrados.</td></tr>';
+    }catch(error){rows.innerHTML=`<tr><td colspan="7" class="text-center text-danger py-4">${esc(error.message)}</td></tr>`;}
+  }
+
+  function openCloseDialog(){
+    const pen=current.saldos.find(s=>s.moneda==='PEN')||{}, usd=current.saldos.find(s=>s.moneda==='USD')||{};
+    document.getElementById('expectedPen').value=Number(pen.efectivoEsperado||0).toFixed(2);
+    document.getElementById('expectedUsd').value=Number(usd.efectivoEsperado||0).toFixed(2);
+    document.getElementById('countPen').value='';document.getElementById('countUsd').value='';document.getElementById('closingNotes').value='';
+    document.getElementById('differencePreview').textContent='Ingresa el efectivo contado para revisar la diferencia.';
+    document.getElementById('closeDialog').showModal();
+  }
+
+  function actualizarDiferencia(){
+    const dPen=Number(document.getElementById('countPen').value||0)-Number(document.getElementById('expectedPen').value||0);
+    const dUsd=Number(document.getElementById('countUsd').value||0)-Number(document.getElementById('expectedUsd').value||0);
+    const preview=document.getElementById('differencePreview');
+    preview.className=`alert mt-3 mb-0 ${Math.abs(dPen)+Math.abs(dUsd)<0.005?'alert-success':'alert-warning'}`;
+    preview.textContent=`Diferencia: ${money(dPen,'PEN')} · ${money(dUsd,'USD')}`;
+  }
+
+  document.getElementById('openForm').addEventListener('submit',async event=>{
+    event.preventDefault();const button=document.getElementById('openSubmit');button.disabled=true;
+    try{const response=await fetch(`${api}/aperturas`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fondoPen:Number(document.getElementById('openingPen').value),fondoUsd:Number(document.getElementById('openingUsd').value),observaciones:document.getElementById('openingNotes').value.trim()})});if(!response.ok)await errorFrom(response);document.getElementById('openForm').reset();showNotice('Turno de caja abierto.');await load();}
+    catch(error){showNotice(error.message,'danger');}finally{button.disabled=false;}
+  });
+  document.getElementById('newMovement').addEventListener('click',()=>document.getElementById('movementDialog').showModal());
+  document.getElementById('movementForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    try{const response=await fetch(`${api}/movimientos`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:document.getElementById('movementType').value,metodoPago:document.getElementById('movementMethod').value,moneda:document.getElementById('movementCurrency').value,monto:Number(document.getElementById('movementAmount').value),concepto:document.getElementById('movementConcept').value.trim()})});if(!response.ok)await errorFrom(response);document.getElementById('movementDialog').close();document.getElementById('movementForm').reset();showNotice('Movimiento guardado y auditado.');await load();}
+    catch(error){showNotice(error.message,'danger');}
+  });
+  document.getElementById('closeCash').addEventListener('click',openCloseDialog);
+  document.getElementById('countPen').addEventListener('input',actualizarDiferencia);document.getElementById('countUsd').addEventListener('input',actualizarDiferencia);
+  document.getElementById('closeForm').addEventListener('submit',async event=>{
+    event.preventDefault();if(!window.confirm('¿Confirmas el cierre? No podrás registrar más movimientos en este turno.'))return;
+    try{const response=await fetch(`${api}/cierre`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contadoPen:Number(document.getElementById('countPen').value),contadoUsd:Number(document.getElementById('countUsd').value),observaciones:document.getElementById('closingNotes').value.trim()})});if(!response.ok)await errorFrom(response);const result=await response.json();document.getElementById('closeDialog').close();const pen=result.saldos.find(s=>s.moneda==='PEN');showNotice(`Caja cerrada. Diferencia en efectivo PEN: ${money(pen?.diferencia,'PEN')}.`,'success');await load();}
+    catch(error){showNotice(error.message,'danger');}
+  });
+  document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>document.getElementById(button.dataset.close).close()));
+  document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();}));
+  document.getElementById('historyRows').addEventListener('click',async event=>{
+    const button=event.target.closest('[data-detail]');if(!button)return;
+    try{const response=await fetch(`${api}/${button.dataset.detail}`);if(!response.ok)await errorFrom(response);const caja=await response.json();document.getElementById('historyTitle').textContent=`Turno de caja #${caja.id}`;document.getElementById('historySubtitle').textContent=`Abrió ${caja.abiertaPor} · ${date(caja.fechaApertura)} · Cerró ${caja.cerradaPor||'—'} · ${date(caja.fechaCierre)}`;document.getElementById('historySummary').innerHTML=caja.saldos.map(s=>`<div class="col-md-4"><div class="cash-stat py-2"><span>Esperado · ${esc(s.moneda)}</span><strong class="fs-5">${money(s.efectivoEsperado,s.moneda)}</strong></div></div><div class="col-md-4"><div class="cash-stat py-2"><span>Contado · ${esc(s.moneda)}</span><strong class="fs-5">${money(s.efectivoContado,s.moneda)}</strong></div></div><div class="col-md-4"><div class="cash-stat py-2"><span>Diferencia · ${esc(s.moneda)}</span><strong class="fs-5">${money(s.diferencia,s.moneda)}</strong></div></div>`).join('');document.getElementById('historyDetailRows').innerHTML=caja.movimientos.length?caja.movimientos.map(m=>`<tr><td>${esc(date(m.fecha))}</td><td>${esc(m.tipo)}</td><td>${esc(m.concepto)}</td><td>${esc(m.metodoPago)} · ${esc(m.moneda)}</td><td>${esc(m.registradoPor)}</td><td class="text-end">${money(m.monto,m.moneda)}</td></tr>`).join(''):'<tr><td colspan="6" class="text-center text-secondary">Sin movimientos en el turno.</td></tr>';document.getElementById('historyDialog').showModal();}
+    catch(error){showNotice(error.message,'danger');}
+  });
+  document.getElementById('refresh').addEventListener('click',load);
+  fetch('/auth/me').then(async response=>{if(!response.ok)throw new Error('La sesión no es válida. Inicia sesión de nuevo.');const user=await response.json();role=user.rol;if(!['ADMIN','VENDEDOR'].includes(role)){document.querySelector('main').innerHTML='<div class="container py-5"><div class="alert alert-danger">Caja está disponible para administradores y vendedores.</div></div>';return;}if(role==='ADMIN')document.getElementById('newMovement').hidden=false;await load();}).catch(error=>{document.getElementById('accessMessage').className='alert alert-danger';document.getElementById('accessMessage').textContent=error.message;});
+})();
+</script>
+</body>
+</html>

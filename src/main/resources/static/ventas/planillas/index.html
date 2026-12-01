@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planillas y pagos | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+  <style>
+    .payroll-hero { background: radial-gradient(circle at 95% 0%, rgba(59,130,246,.2), transparent 38%), var(--bs-tertiary-bg); }
+    .payroll-stat { height: 100%; border: 1px solid var(--bs-border-color); border-radius: 14px; padding: 18px; background: var(--bs-body-bg); }
+    .payroll-stat span { color: var(--bs-secondary-color); font-size: .85rem; }
+    .payroll-stat strong { display: block; margin-top: 8px; font-size: 1.4rem; }
+    .payroll-modal { width: min(100% - 28px, 760px); max-height: min(90vh, 900px); overflow: auto; padding: 0; border: 1px solid var(--bs-border-color); border-radius: 16px; color: var(--bs-body-color); background: var(--bs-body-bg); box-shadow: 0 24px 80px #0008; }
+    .payroll-modal::backdrop { background: #020617b3; backdrop-filter: blur(3px); }
+    .payroll-modal-header,.payroll-modal-footer { position: sticky; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; background: var(--bs-body-bg); }
+    .payroll-modal-header { top: 0; border-bottom: 1px solid var(--bs-border-color); }
+    .payroll-modal-footer { bottom: 0; justify-content: flex-end; border-top: 1px solid var(--bs-border-color); }
+    .payroll-modal-body { padding: 20px; }
+    .payroll-details-table { min-width: 850px !important; }
+    .payroll-person { font-weight: 700; }
+    .payroll-history { margin: 10px 0 12px; padding: 12px; border-radius: 10px; background: var(--bs-tertiary-bg); }
+    .payroll-history-item { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--bs-border-color); }
+    .payroll-history-item:last-child { border-bottom: 0; }
+    .concept-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.4fr) minmax(120px, .7fr) auto; gap: 10px; align-items: start; }
+    @media (max-width: 575px) { .concept-row { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body"><div class="container-fluid"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Ventas celulares</a><span class="navbar-text text-secondary">Gestión administrativa</span></div></nav>
+  <main class="app-main">
+    <div class="app-content-header"><div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2"><div><h1>Planillas y pagos</h1><p class="text-secondary mb-0">Control mensual de sueldos, bonos, descuentos y pagos a trabajadores.</p></div><button id="newPayroll" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Generar planilla</button></div></div>
+    <div class="app-content"><div class="container-fluid">
+      <div id="notice" class="alert d-none" role="status"></div>
+      <section class="card payroll-hero mb-4"><div class="card-body"><div class="row g-3 align-items-center"><div class="col-lg"><div class="fw-bold mb-1"><i class="bi bi-info-circle me-1"></i>Cómo funciona</div><div class="text-secondary">La planilla toma una copia del sueldo y los datos de cada trabajador activo. Los bonos y descuentos se ingresan manualmente antes de aprobar.</div></div><div class="col-lg-auto"><span class="badge text-bg-info">PEN · Soles</span> <span class="badge text-bg-secondary">Sin cálculo legal automático</span></div></div></div></section>
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3"><div class="payroll-stat"><span>Planillas registradas</span><strong id="statCount">—</strong></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="payroll-stat"><span>Total pendiente</span><strong id="statPending">—</strong></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="payroll-stat"><span>En borrador</span><strong id="statDraft">—</strong></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="payroll-stat"><span>En pago</span><strong id="statProgress">—</strong></div></div>
+      </div>
+      <section class="card"><div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2"><h2 class="card-title fw-bold"><i class="bi bi-list-ul me-2"></i>Historial de planillas</h2><button class="btn btn-outline-secondary btn-sm" id="refresh"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button></div>
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Periodo</th><th>Trabajadores</th><th>Sueldos base</th><th>Bonos</th><th>Descuentos</th><th>Neto</th><th>Pendiente</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="text-center text-secondary py-5">Cargando planillas…</td></tr></tbody></table></div>
+      </section>
+      <p class="text-secondary small mt-3"><i class="bi bi-shield-check me-1"></i>Los pagos quedan auditados con fecha, método, referencia y usuario que los registró. Un pago guardado no se elimina desde esta pantalla.</p>
+    </div></div>
+  </main>
+</div>
+
+<dialog id="createDialog" class="payroll-modal"><form id="createForm"><div class="payroll-modal-header"><h2 class="h5 mb-0">Generar planilla mensual</h2><button type="button" class="btn-close" data-close="createDialog" aria-label="Cerrar"></button></div><div class="payroll-modal-body"><div class="row g-3"><div class="col-sm-6"><label for="periodMonth" class="form-label">Mes</label><select id="periodMonth" class="form-select" required></select></div><div class="col-sm-6"><label for="periodYear" class="form-label">Año</label><input id="periodYear" class="form-control" type="number" min="2000" max="2200" required></div><div class="col-12"><label for="createNotes" class="form-label">Observaciones</label><textarea id="createNotes" class="form-control" maxlength="500" rows="2"></textarea></div></div><div class="alert alert-warning mt-3 mb-0">Se incluirán los trabajadores activos y el sueldo vigente al generar. Solo puede existir una planilla por mes.</div></div><div class="payroll-modal-footer"><button type="button" class="btn btn-light" data-close="createDialog">Cancelar</button><button class="btn btn-primary" id="createSubmit">Crear borrador</button></div></form></dialog>
+
+<dialog id="detailDialog" class="payroll-modal"><div class="payroll-modal-header"><div><h2 id="detailTitle" class="h5 mb-1">Planilla</h2><div id="detailSubtitle" class="text-secondary small"></div></div><button type="button" class="btn-close" data-close="detailDialog" aria-label="Cerrar"></button></div><div class="payroll-modal-body"><div id="detailSummary" class="row g-2 mb-3"></div><div class="table-responsive"><table class="table table-sm align-middle payroll-details-table"><thead><tr><th>Trabajador</th><th>Sueldo base</th><th>Bonos</th><th>Descuentos</th><th>Neto</th><th>Pagado</th><th>Saldo</th><th></th></tr></thead><tbody id="detailRows"></tbody></table></div></div><div id="detailFooter" class="payroll-modal-footer"></div></dialog>
+
+<dialog id="editDialog" class="payroll-modal"><form id="editForm"><div class="payroll-modal-header"><h2 class="h5 mb-0">Editar conceptos del trabajador</h2><button type="button" class="btn-close" data-close="editDialog" aria-label="Cerrar"></button></div><div class="payroll-modal-body"><input id="editDetailId" type="hidden"><p id="editPerson" class="text-secondary"></p><div class="d-flex justify-content-between align-items-center gap-2 mb-2"><div><strong>Bonificaciones y descuentos</strong><div class="small text-secondary">Agrega cada importe con su motivo para que aparezca detallado en la boleta.</div></div><button id="addConcept" type="button" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Agregar concepto</button></div><div id="conceptRows" class="d-grid gap-2"></div><div id="emptyConcepts" class="text-center text-secondary border rounded p-3">Sin conceptos adicionales. Se pagará solo el sueldo base.</div><div class="row g-3 mt-1"><div class="col-sm-6"><div class="payroll-stat py-2"><span>Total bonificaciones</span><strong id="editBonusTotal" class="fs-5">S/ 0.00</strong></div></div><div class="col-sm-6"><div class="payroll-stat py-2"><span>Total descuentos</span><strong id="editDeductionTotal" class="fs-5">S/ 0.00</strong></div></div><div class="col-12"><label class="form-label" for="editNotes">Observaciones</label><textarea id="editNotes" class="form-control" maxlength="500" rows="2"></textarea></div></div></div><div class="payroll-modal-footer"><button type="button" class="btn btn-light" data-close="editDialog">Cancelar</button><button class="btn btn-primary">Guardar cambios</button></div></form></dialog>
+
+<dialog id="paymentDialog" class="payroll-modal"><form id="paymentForm"><div class="payroll-modal-header"><h2 class="h5 mb-0">Registrar pago</h2><button type="button" class="btn-close" data-close="paymentDialog" aria-label="Cerrar"></button></div><div class="payroll-modal-body"><input id="paymentDetailId" type="hidden"><p id="paymentPerson" class="text-secondary"></p><div class="row g-3"><div class="col-sm-6"><label class="form-label" for="paymentAmount">Importe (S/)</label><input id="paymentAmount" class="form-control" type="number" min="0.01" step="0.01" required></div><div class="col-sm-6"><label class="form-label" for="paymentMethod">Método</label><select id="paymentMethod" class="form-select" required><option value="EFECTIVO">Efectivo</option><option value="TRANSFERENCIA">Transferencia</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="CHEQUE">Cheque</option><option value="OTRO">Otro</option></select></div><div class="col-sm-6"><label class="form-label" for="paymentReference">N.º de operación / referencia</label><input id="paymentReference" class="form-control" maxlength="100"></div><div class="col-sm-6"><label class="form-label" for="paymentDate">Fecha del pago</label><input id="paymentDate" class="form-control" type="datetime-local"></div><div class="col-12"><label class="form-label" for="paymentNotes">Observaciones</label><textarea id="paymentNotes" class="form-control" maxlength="250" rows="2"></textarea></div></div></div><div class="payroll-modal-footer"><button type="button" class="btn btn-light" data-close="paymentDialog">Cancelar</button><button class="btn btn-primary">Guardar pago</button></div></form></dialog>
+
+<script>
+(() => {
+  const api = '/api/planillas';
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const money = value => `S/ ${Number(value || 0).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  let current = null;
+  const notice = document.getElementById('notice');
+  const showNotice = (text, type='success') => { notice.textContent=text; notice.className=`alert alert-${type}`; notice.scrollIntoView({behavior:'smooth',block:'nearest'}); };
+  const showError = async response => { const data=await response.json().catch(()=>({})); throw new Error(data.error || data.message || `Error HTTP ${response.status}`); };
+  const badgeClass = state => ({BORRADOR:'text-bg-secondary',APROBADA:'text-bg-primary',EN_PAGO:'text-bg-warning',PAGADA:'text-bg-success'}[state] || 'text-bg-secondary');
+
+  function actualizarTotalesConceptos(){
+    const rows=[...document.querySelectorAll('.concept-row')];
+    document.getElementById('emptyConcepts').hidden=rows.length>0;
+    let bonos=0, descuentos=0;
+    rows.forEach(row=>{const value=Number(row.querySelector('[name="monto"]').value||0);if(row.querySelector('[name="tipo"]').value==='BONIFICACION')bonos+=value;else descuentos+=value;});
+    document.getElementById('editBonusTotal').textContent=money(bonos);
+    document.getElementById('editDeductionTotal').textContent=money(descuentos);
+  }
+
+  function agregarConcepto(concepto={}){
+    const row=document.createElement('div');row.className='concept-row';
+    row.innerHTML=`<select class="form-select" name="tipo" aria-label="Tipo de concepto"><option value="BONIFICACION">Bonificación</option><option value="DESCUENTO">Descuento</option></select><input class="form-control" name="descripcion" maxlength="120" minlength="2" placeholder="Motivo, por ejemplo: comisión" required aria-label="Descripción"><input class="form-control" name="monto" type="number" min="0.01" step="0.01" placeholder="S/ 0.00" required aria-label="Importe"><button type="button" class="btn btn-outline-danger" aria-label="Quitar concepto"><i class="bi bi-trash"></i></button>`;
+    row.querySelector('[name="tipo"]').value=concepto.tipo||'BONIFICACION';row.querySelector('[name="descripcion"]').value=concepto.descripcion||'';row.querySelector('[name="monto"]').value=concepto.monto??'';
+    row.querySelectorAll('input,select').forEach(input=>input.addEventListener('input',actualizarTotalesConceptos));
+    row.querySelector('button').addEventListener('click',()=>{row.remove();actualizarTotalesConceptos();});
+    document.getElementById('conceptRows').appendChild(row);actualizarTotalesConceptos();
+  }
+
+  function imprimirBoleta(planilla, detalle){
+    const ventana=window.open('','_blank');
+    if(!ventana){showNotice('El navegador bloqueó la ventana de impresión. Permite ventanas emergentes para generar la boleta.','warning');return;}
+    ventana.opener=null;
+    const periodo=`${monthNames[planilla.periodoMes-1]} ${planilla.periodoAnio}`;
+    const conceptos=(detalle.conceptos||[]).map(c=>`<tr><td>${esc(c.descripcion)}</td><td>${c.tipo==='BONIFICACION'?'Bonificación':'Descuento'}</td><td class="money">${money(c.monto)}</td></tr>`).join('');
+    const pagos=(detalle.pagos||[]).map(p=>`<tr><td>${new Date(p.fechaPago).toLocaleString('es-PE')}</td><td>${esc(p.metodoPago)}${p.referencia?` · ${esc(p.referencia)}`:''}</td><td class="money">${money(p.monto)}</td></tr>`).join('');
+    ventana.document.open();
+    ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boleta de pago · ${esc(detalle.nombreTrabajador)} · ${esc(periodo)}</title><style>
+      *{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#182230;margin:0;background:#f3f5f8}.sheet{max-width:820px;margin:32px auto;background:white;padding:38px;border:1px solid #d9e0e8}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #1769d2;padding-bottom:18px}.brand{font-size:22px;font-weight:700;color:#1769d2}.muted{color:#667085}.period{font-size:18px;font-weight:bold;text-align:right}.person{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}.field{padding:10px;background:#f6f8fb;border-radius:6px}.field small{display:block;color:#667085;margin-bottom:4px}.section{font-size:15px;margin:22px 0 8px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e6eaf0}th{background:#f6f8fb;font-size:12px;text-transform:uppercase;color:#526074}.money{text-align:right;white-space:nowrap}.totals{width:min(100%,360px);margin:18px 0 0 auto}.totals div{display:flex;justify-content:space-between;padding:7px 0}.net{font-weight:bold;font-size:18px;border-top:2px solid #182230;margin-top:5px;padding-top:12px!important}.note{margin-top:22px;padding:12px;background:#f6f8fb;border-radius:6px}.signature{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:60px;text-align:center}.signature div{border-top:1px solid #667085;padding-top:8px}.actions{max-width:820px;margin:16px auto;display:flex;justify-content:flex-end;gap:8px}.actions button{padding:10px 15px;border:0;border-radius:6px;background:#1769d2;color:white;font-weight:bold;cursor:pointer}.actions button:last-child{background:#e6eaf0;color:#182230}@media print{body{background:white}.sheet{margin:0 auto;border:0;max-width:none;padding:18mm}.actions{display:none}@page{size:A4;margin:10mm}}
+      </style></head><body><div class="actions"><button onclick="window.print()">Imprimir / Guardar PDF</button><button onclick="window.close()">Cerrar</button></div><main class="sheet"><header class="top"><div><div class="brand">Sistema Integrado de Ventas</div><div class="muted">Boleta de pago del trabajador</div></div><div class="period">${esc(periodo)}<div class="muted" style="font-size:12px;font-weight:normal">Estado: ${esc(planilla.estado.replace('_',' '))}</div></div></header><section class="person"><div class="field"><small>Trabajador</small><strong>${esc(detalle.nombreTrabajador)}</strong></div><div class="field"><small>Documento</small><strong>${esc(detalle.documentoTrabajador)}</strong></div><div class="field"><small>Cargo</small><strong>${esc(detalle.cargo)}</strong></div><div class="field"><small>Planilla</small><strong>#${esc(planilla.idPlanilla)}</strong></div></section><h2 class="section">Detalle de ingresos y descuentos</h2><table><thead><tr><th>Concepto</th><th>Tipo</th><th class="money">Importe</th></tr></thead><tbody><tr><td>Sueldo base</td><td>Ingreso</td><td class="money">${money(detalle.sueldoBase)}</td></tr>${conceptos||'<tr><td colspan="3" class="muted">Sin conceptos adicionales registrados</td></tr>'}</tbody></table><section class="totals"><div><span>Sueldo base</span><strong>${money(detalle.sueldoBase)}</strong></div><div><span>Bonificaciones</span><strong>${money(detalle.bonificaciones)}</strong></div><div><span>Descuentos</span><strong>− ${money(detalle.descuentos)}</strong></div><div class="net"><span>Neto del periodo</span><span>${money(detalle.netoPagar)}</span></div><div><span>Total pagado</span><strong>${money(detalle.montoPagado)}</strong></div><div><span>Saldo pendiente</span><strong>${money(detalle.saldoPendiente)}</strong></div></section><h2 class="section">Pagos registrados</h2><table><thead><tr><th>Fecha</th><th>Método / referencia</th><th class="money">Importe</th></tr></thead><tbody>${pagos||'<tr><td colspan="3" class="muted">Aún no se registraron pagos</td></tr>'}</tbody></table>${detalle.observaciones?`<div class="note"><strong>Observaciones:</strong> ${esc(detalle.observaciones)}</div>`:''}<div class="signature"><div>Firma del trabajador</div><div>Firma del empleador</div></div></main><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script></body></html>`);
+    ventana.document.close();
+  }
+
+  async function load() {
+    const body=document.getElementById('rows'); body.innerHTML='<tr><td colspan="9" class="text-center text-secondary py-5">Cargando planillas…</td></tr>';
+    try {
+      const response=await fetch(api); if(!response.ok) await showError(response);
+      const list=await response.json();
+      document.getElementById('statCount').textContent=list.length;
+      document.getElementById('statPending').textContent=money(list.reduce((sum,item)=>sum+Number(item.saldoPendiente||0),0));
+      document.getElementById('statDraft').textContent=list.filter(item=>item.estado==='BORRADOR').length;
+      document.getElementById('statProgress').textContent=list.filter(item=>item.estado==='EN_PAGO').length;
+      body.replaceChildren();
+      if(!list.length){body.innerHTML='<tr><td colspan="9" class="text-center text-secondary py-5"><i class="bi bi-wallet2 fs-3 d-block mb-2"></i>Aún no hay planillas. Genera una para el mes que corresponda.</td></tr>';return;}
+      list.forEach(item=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td><strong>${monthNames[item.periodoMes-1]} ${item.periodoAnio}</strong></td><td>${item.cantidadTrabajadores}</td><td>${money(item.totalSueldoBase)}</td><td>${money(item.totalBonificaciones)}</td><td>${money(item.totalDescuentos)}</td><td class="fw-bold">${money(item.totalNeto)}</td><td>${money(item.saldoPendiente)}</td><td><span class="badge ${badgeClass(item.estado)}">${item.estado.replace('_',' ')}</span></td><td><button class="btn btn-outline-primary btn-sm" data-open="${item.idPlanilla}"><i class="bi bi-eye me-1"></i>Ver</button></td>`;
+        tr.querySelector('[data-open]').addEventListener('click',()=>openPlanilla(item.idPlanilla)); body.appendChild(tr);
+      });
+    } catch(error){body.innerHTML=`<tr><td colspan="9" class="text-center text-danger py-5">${esc(error.message)}</td></tr>`;}
+  }
+
+  async function openPlanilla(id) {
+    try {
+      const response=await fetch(`${api}/${id}`); if(!response.ok) await showError(response);
+      current=await response.json();
+      document.getElementById('detailTitle').textContent=`Planilla · ${monthNames[current.periodoMes-1]} ${current.periodoAnio}`;
+      document.getElementById('detailSubtitle').innerHTML=`<span class="badge ${badgeClass(current.estado)}">${current.estado.replace('_',' ')}</span> · ${current.cantidadTrabajadores} trabajador(es) · creada por ${esc(current.creadoPor)}`;
+      document.getElementById('detailSummary').innerHTML=[['Total neto',money(current.totalNeto)],['Total pagado',money(current.totalPagado)],['Saldo pendiente',money(current.saldoPendiente)]].map(([label,value])=>`<div class="col-md-4"><div class="payroll-stat py-2"><span>${label}</span><strong class="fs-5">${value}</strong></div></div>`).join('');
+      const body=document.getElementById('detailRows'); body.replaceChildren();
+      current.detalles.forEach(detail=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td><div class="payroll-person">${esc(detail.nombreTrabajador)}</div><small class="text-secondary">${esc(detail.documentoTrabajador)} · ${esc(detail.cargo)}</small><button class="btn btn-link btn-sm p-0 d-block" data-history>Historial de pagos (${detail.pagos.length})</button></td><td>${money(detail.sueldoBase)}</td><td>${money(detail.bonificaciones)}</td><td>${money(detail.descuentos)}</td><td class="fw-bold">${money(detail.netoPagar)}</td><td>${money(detail.montoPagado)}</td><td>${money(detail.saldoPendiente)}</td><td class="text-nowrap"></td>`;
+        const actions=tr.lastElementChild;
+        if(current.estado==='BORRADOR'){const edit=document.createElement('button');edit.className='btn btn-outline-secondary btn-sm';edit.innerHTML='<i class="bi bi-pencil"></i>';edit.title='Editar conceptos';edit.addEventListener('click',()=>editDetail(detail));actions.appendChild(edit);}
+        if(['APROBADA','EN_PAGO'].includes(current.estado)&&Number(detail.saldoPendiente)>0){const pay=document.createElement('button');pay.className='btn btn-primary btn-sm ms-1';pay.innerHTML='<i class="bi bi-cash-coin"></i>';pay.title='Registrar pago';pay.addEventListener('click',()=>openPayment(detail));actions.appendChild(pay);}
+        const receipt=document.createElement('button');receipt.className='btn btn-outline-success btn-sm ms-1';receipt.innerHTML='<i class="bi bi-file-earmark-pdf"></i>';receipt.title='Boleta de pago · imprimir o guardar como PDF';receipt.setAttribute('aria-label',receipt.title);receipt.addEventListener('click',()=>imprimirBoleta(current,detail));actions.appendChild(receipt);
+        const history=document.createElement('tr');history.hidden=true;const historyCell=document.createElement('td');historyCell.colSpan=8;
+        if(detail.pagos.length){historyCell.innerHTML=`<div class="payroll-history"><strong>Pagos registrados</strong>${detail.pagos.map(p=>`<div class="payroll-history-item"><span>${new Date(p.fechaPago).toLocaleString('es-PE')} · ${esc(p.metodoPago)}${p.referencia?` · Ref. ${esc(p.referencia)}`:''}</span><span><strong>${money(p.monto)}</strong> · ${esc(p.registradoPor)}</span></div>`).join('')}</div>`;}
+        else historyCell.innerHTML='<div class="payroll-history text-secondary">Todavía no hay pagos registrados para este trabajador.</div>';
+        history.appendChild(historyCell);tr.querySelector('[data-history]').addEventListener('click',()=>history.hidden=!history.hidden);body.append(tr,history);
+      });
+      const footer=document.getElementById('detailFooter');footer.replaceChildren();
+      if(current.estado==='BORRADOR'){const approve=document.createElement('button');approve.className='btn btn-success';approve.innerHTML='<i class="bi bi-check2-circle me-1"></i>Aprobar planilla';approve.addEventListener('click',approveCurrent);footer.appendChild(approve);}
+      const close=document.createElement('button');close.className='btn btn-light';close.textContent='Cerrar';close.dataset.close='detailDialog';close.addEventListener('click',()=>document.getElementById('detailDialog').close());footer.appendChild(close);
+      document.getElementById('detailDialog').showModal();
+    } catch(error){showNotice(error.message,'danger');}
+  }
+
+  function editDetail(detail){
+    document.getElementById('editDetailId').value=detail.idDetallePlanilla;document.getElementById('editPerson').textContent=`${detail.nombreTrabajador} · sueldo base ${money(detail.sueldoBase)}`;
+    const rows=document.getElementById('conceptRows');rows.replaceChildren();
+    (detail.conceptos||[]).forEach(concepto=>agregarConcepto(concepto));
+    actualizarTotalesConceptos();document.getElementById('editNotes').value=detail.observaciones||'';document.getElementById('editDialog').showModal();
+  }
+
+  function openPayment(detail){
+    document.getElementById('paymentDetailId').value=detail.idDetallePlanilla;document.getElementById('paymentPerson').textContent=`${detail.nombreTrabajador} · saldo pendiente ${money(detail.saldoPendiente)}`;
+    const amount=document.getElementById('paymentAmount');amount.max=detail.saldoPendiente;amount.value=Number(detail.saldoPendiente).toFixed(2);
+    document.getElementById('paymentDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+    document.getElementById('paymentReference').value='';document.getElementById('paymentNotes').value='';document.getElementById('paymentDialog').showModal();
+  }
+
+  async function approveCurrent(){
+    if(!window.confirm(`¿Aprobar la planilla de ${monthNames[current.periodoMes-1]} ${current.periodoAnio}? Al aprobar, ya no podrás editar bonos ni descuentos.`))return;
+    try{const response=await fetch(`${api}/${current.idPlanilla}/aprobar`,{method:'POST'});if(!response.ok)await showError(response);showNotice('Planilla aprobada. Ya puedes registrar pagos.');document.getElementById('detailDialog').close();await load();}
+    catch(error){showNotice(error.message,'danger');}
+  }
+
+  document.getElementById('newPayroll').addEventListener('click',()=>document.getElementById('createDialog').showModal());
+  document.getElementById('addConcept').addEventListener('click',()=>agregarConcepto());
+  document.getElementById('refresh').addEventListener('click',load);
+  document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>document.getElementById(button.dataset.close).close()));
+  document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();}));
+  const month=document.getElementById('periodMonth');monthNames.forEach((name,index)=>month.add(new Option(name,index+1)));
+  const now=new Date();month.value=String(now.getMonth()+1);document.getElementById('periodYear').value=now.getFullYear();
+  document.getElementById('createForm').addEventListener('submit',async event=>{
+    event.preventDefault();const button=document.getElementById('createSubmit');button.disabled=true;
+    try{const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({anio:Number(document.getElementById('periodYear').value),mes:Number(month.value),observaciones:document.getElementById('createNotes').value.trim()})});if(!response.ok)await showError(response);const result=await response.json();document.getElementById('createDialog').close();document.getElementById('createForm').reset();showNotice(`Borrador creado con ${result.cantidadTrabajadores} trabajador(es).`);await load();await openPlanilla(result.idPlanilla);}
+    catch(error){showNotice(error.message,'danger');}finally{button.disabled=false;}
+  });
+  document.getElementById('editForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const conceptos=[...document.querySelectorAll('.concept-row')].map(row=>({tipo:row.querySelector('[name="tipo"]').value,descripcion:row.querySelector('[name="descripcion"]').value.trim(),monto:Number(row.querySelector('[name="monto"]').value)}));
+    try{const response=await fetch(`${api}/${current.idPlanilla}/detalles/${document.getElementById('editDetailId').value}/conceptos`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({conceptos,observaciones:document.getElementById('editNotes').value.trim()})});if(!response.ok)await showError(response);document.getElementById('editDialog').close();showNotice('Conceptos detallados guardados en la base de datos.');await load();await openPlanilla(current.idPlanilla);}
+    catch(error){showNotice(error.message,'danger');}
+  });
+  document.getElementById('paymentForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    try{const response=await fetch(`${api}/${current.idPlanilla}/pagos`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idDetallePlanilla:Number(document.getElementById('paymentDetailId').value),monto:Number(document.getElementById('paymentAmount').value),metodoPago:document.getElementById('paymentMethod').value,fechaPago:document.getElementById('paymentDate').value||null,referencia:document.getElementById('paymentReference').value.trim(),observaciones:document.getElementById('paymentNotes').value.trim()})});if(!response.ok)await showError(response);document.getElementById('paymentDialog').close();showNotice('Pago registrado correctamente.');await load();await openPlanilla(current.idPlanilla);}
+    catch(error){showNotice(error.message,'danger');}
+  });
+  fetch('/auth/me').then(async response=>{if(!response.ok)throw new Error('La sesión no es válida.');const user=await response.json();if(user.rol!=='ADMIN'){document.querySelector('main').innerHTML='<div class="container py-5"><div class="alert alert-danger">Este módulo está disponible únicamente para administradores.</div></div>';return;}await load();}).catch(error=>showNotice(error.message,'danger'));
+})();
+</script>
+</body>
+</html>

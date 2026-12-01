@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>Sistema Integrado de Ventas | Proveedores</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <style>
+    .badge-estado { font-size: .8rem; font-weight: 600; padding: .4em .65em; }
+    .small-box-stat .value { font-size: 1.9rem; font-weight: 700; }
+    .alert-demo {
+      border-left: 4px solid #ffb703;
+      background: rgba(255, 183, 3, .08);
+    }
+  </style>
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-app-toggle="sidebar" href="#" role="button"><i class="bi bi-list"></i></a>
+        </li>
+        <li class="nav-item d-none d-md-block">
+          <a href="/ventas/dashboard/index.html" class="nav-link">
+            <i class="bi bi-cart3 me-1"></i>
+            <strong>Sistema Integrado de Ventas</strong>
+          </a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" data-widget="navbar-search" href="#" role="button"><i class="bi bi-search"></i></a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link" data-bs-toggle="dropdown" href="#"><i class="bi bi-bell-fill"></i><span class="navbar-badge badge text-bg-danger">0</span></a>
+          <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+            <span class="dropdown-item dropdown-header">Notificaciones</span>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item">No hay notificaciones.</a>
+          </div>
+        </li>
+        <li class="nav-item dropdown user-menu">
+          <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+            <img src="/dist/assets/img/user2-160x160.jpg" class="user-image rounded-circle shadow" alt="Usuario">
+            <span class="d-none d-md-inline">Administrador</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+            <li class="user-header text-bg-primary">
+              <img src="/dist/assets/img/user2-160x160.jpg" class="rounded-circle shadow" alt="Usuario">
+              <p>Administrador<small>Sistema Integrado de Ventas</small></p>
+            </li>
+            <li class="user-footer">
+              <a href="#" class="btn btn-outline-secondary">Mi Perfil</a>
+              <a href="#" class="btn btn-outline-danger float-end">Cerrar Sesión</a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/ventas/dashboard/index.html" class="brand-link">
+        <i class="bi bi-cart3 text-primary fs-4 ms-2 me-2"></i>
+        <span class="brand-text fw-light">Sistema de Ventas</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column" role="navigation" data-accordion="false">
+          <li class="nav-item"><a href="/ventas/dashboard/index.html" class="nav-link"><i class="nav-icon bi bi-speedometer2"></i><p>Dashboard</p></a></li>
+          <li class="nav-item"><a href="/ventas/productos/index.html" class="nav-link"><i class="nav-icon bi bi-box-seam"></i><p>Productos</p></a></li>
+          <li class="nav-item"><a href="/ventas/categorias/index.html" class="nav-link"><i class="nav-icon bi bi-tags"></i><p>Categorías</p></a></li>
+          <li class="nav-item"><a href="/ventas/clientes/index.html" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Clientes</p></a></li>
+          <li class="nav-item"><a href="/ventas/proveedores/index.html" class="nav-link active"><i class="nav-icon bi bi-truck"></i><p>Proveedores</p></a></li>
+          <li class="nav-item"><a href="/ventas/compras/index.html" class="nav-link"><i class="nav-icon bi bi-cart-plus"></i><p>Compras</p></a></li>
+          <li class="nav-item"><a href="/ventas/ventas/index.html" class="nav-link"><i class="nav-icon bi bi-cash-stack"></i><p>Ventas</p></a></li>
+          <li class="nav-item"><a href="/ventas/inventario/index.html" class="nav-link"><i class="nav-icon bi bi-boxes"></i><p>Inventario</p></a></li>
+          <li class="nav-item"><a href="/ventas/reportes/index.html" class="nav-link"><i class="nav-icon bi bi-bar-chart"></i><p>Reportes</p></a></li>
+          <li class="nav-item"><a href="/ventas/usuarios/index.html" class="nav-link"><i class="nav-icon bi bi-person-gear"></i><p>Usuarios</p></a></li>
+          <li class="nav-item"><a href="/ventas/configuracion/index.html" class="nav-link"><i class="nav-icon bi bi-gear"></i><p>Configuración</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-6"><h3 class="mb-0"><i class="bi bi-truck me-2"></i>Gestión de Proveedores</h3></div>
+          <div class="col-sm-6"><ol class="breadcrumb float-sm-end"><li class="breadcrumb-item"><a href="/ventas/dashboard/index.html">Dashboard</a></li><li class="breadcrumb-item active">Proveedores</li></ol></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="alert d-none mb-3" id="providerNotice" role="alert"></div>
+
+        <div class="row mb-3">
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-primary">
+              <div class="card-body"><div class="value" id="statTotal">0</div><div>Total</div></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-success">
+              <div class="card-body"><div class="value" id="statActivos">0</div><div>Activos</div></div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-secondary">
+              <div class="card-body"><div class="value" id="statInactivos">0</div><div>Inactivos</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header">
+            <div class="row align-items-center g-2">
+              <div class="col-md-4">
+                <button type="button" class="btn btn-primary" id="btnNuevoProveedor">
+                  <i class="bi bi-plus-circle me-1"></i>
+                  Nuevo Proveedor
+                </button>
+              </div>
+              <div class="col-md-8">
+                <div class="input-group justify-content-md-end">
+                  <input type="text" class="form-control" placeholder="Buscar proveedor..." id="txtBuscar" style="max-width:300px;">
+                  <button class="btn btn-success" id="btnBuscar" type="button"><i class="bi bi-search me-1"></i>Buscar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title mb-0"><i class="bi bi-list-ul me-1"></i>Lista de Proveedores</h3></div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover mb-0 text-nowrap">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Empresa</th>
+                    <th>Contacto</th>
+                    <th>RUC / Documento</th>
+                    <th>Teléfono</th>
+                    <th>Email</th>
+                    <th>Ubicación</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaProveedoresBody">
+                  <tr><td colspan="9" class="text-center py-5"><span class="spinner-border spinner-border-sm me-2"></span>Cargando proveedores...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="d-flex justify-content-between">
+      <div><strong>Copyright &copy; 2026 Sistema de Ventas.</strong> Todos los derechos reservados.</div>
+      <div><strong>Versión</strong> 1.0.0</div>
+    </div>
+  </footer>
+</div>
+
+<div class="modal fade" id="modalProveedor" tabindex="-1" aria-labelledby="modalProveedorLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="formProveedor">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalProveedorLabel">Nuevo Proveedor</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="proveedorId">
+          <div class="row">
+            <div class="col-md-6 mb-3"><label for="proveedorEmpresa" class="form-label">Empresa</label><input type="text" class="form-control" id="proveedorEmpresa" maxlength="150" required></div>
+            <div class="col-md-6 mb-3"><label for="proveedorContacto" class="form-label">Persona de contacto</label><input type="text" class="form-control" id="proveedorContacto" minlength="2" maxlength="120" pattern="[\p{L}\p{M}][\p{L}\p{M} .'-]{0,119}" title="Usa letras, espacios, apóstrofos o guiones; no se permiten números." required></div>
+          </div>
+          <div class="row">
+            <div class="col-md-4 mb-3"><label for="proveedorTipoDocumento" class="form-label">Tipo doc.</label><select class="form-select" id="proveedorTipoDocumento"><option value="RUC">RUC</option><option value="DNI">DNI</option><option value="CE">CE</option></select></div>
+            <div class="col-md-4 mb-3"><label for="proveedorDocumento" class="form-label">Número</label><div class="input-group"><input type="text" class="form-control" id="proveedorDocumento" inputmode="numeric" maxlength="11" autocomplete="off" required><button class="btn btn-outline-primary" type="button" id="btnBuscarPadronRuc"><i class="bi bi-search me-1" aria-hidden="true"></i>Buscar RUC</button></div><div id="padronRucStatus" class="form-text" role="status" aria-live="polite">Escribe un RUC de 11 dígitos y pulsa Buscar RUC.</div></div>
+            <div class="col-md-4 mb-3"><label for="proveedorCategoria" class="form-label">Categoría</label><input type="text" class="form-control" id="proveedorCategoria" placeholder="Celulares, accesorios..."></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3"><label for="proveedorTelefono" class="form-label">Teléfono</label><input type="tel" inputmode="numeric" class="form-control" id="proveedorTelefono" maxlength="15" pattern="(?:[0-9]{7,15})?" title="Ingresa solo números: entre 7 y 15 dígitos. Para el código de país, escribe 51 sin el signo +."><div class="form-text">Solo números, entre 7 y 15 dígitos.</div></div>
+            <div class="col-md-6 mb-3"><label for="proveedorEmail" class="form-label">Email</label><input type="email" class="form-control" id="proveedorEmail"></div>
+          </div>
+          <div class="mb-3"><label for="proveedorDireccion" class="form-label">Dirección</label><input type="text" class="form-control" id="proveedorDireccion"></div>
+          <div class="row">
+            <div class="col-md-4 mb-3"><label for="proveedorDistrito" class="form-label">Distrito</label><input type="text" class="form-control" id="proveedorDistrito"></div>
+            <div class="col-md-4 mb-3"><label for="proveedorProvincia" class="form-label">Provincia</label><input type="text" class="form-control" id="proveedorProvincia"></div>
+            <div class="col-md-4 mb-3"><label for="proveedorDepartamento" class="form-label">Departamento</label><input type="text" class="form-control" id="proveedorDepartamento"></div>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="proveedorActivo" checked>
+            <label class="form-check-label" for="proveedorActivo">Proveedor activo</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+
+
+<script>
+  (() => {
+    'use strict';
+
+    let proveedores = [];
+    let terminoBusqueda = '';
+    const providerNotice = document.getElementById('providerNotice');
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+
+    const tablaBody = document.getElementById('tablaProveedoresBody');
+    const statTotal = document.getElementById('statTotal');
+    const statActivos = document.getElementById('statActivos');
+    const statInactivos = document.getElementById('statInactivos');
+    const inputBuscar = document.getElementById('txtBuscar');
+    const btnBuscar = document.getElementById('btnBuscar');
+    const btnNuevoProveedor = document.getElementById('btnNuevoProveedor');
+    const formProveedor = document.getElementById('formProveedor');
+    const modalProveedorEl = document.getElementById('modalProveedor');
+    const modalProveedor = new bootstrap.Modal(modalProveedorEl);
+    const modalProveedorLabel = document.getElementById('modalProveedorLabel');
+
+    const inputId = document.getElementById('proveedorId');
+    const inputEmpresa = document.getElementById('proveedorEmpresa');
+    const inputContacto = document.getElementById('proveedorContacto');
+    const inputTipoDocumento = document.getElementById('proveedorTipoDocumento');
+    const inputDocumento = document.getElementById('proveedorDocumento');
+    const inputCategoria = document.getElementById('proveedorCategoria');
+    const inputTelefono = document.getElementById('proveedorTelefono');
+    const inputEmail = document.getElementById('proveedorEmail');
+    const inputDireccion = document.getElementById('proveedorDireccion');
+    const inputDistrito = document.getElementById('proveedorDistrito');
+    const inputProvincia = document.getElementById('proveedorProvincia');
+    const inputDepartamento = document.getElementById('proveedorDepartamento');
+    const inputActivo = document.getElementById('proveedorActivo');
+    const padronRucStatus = document.getElementById('padronRucStatus');
+    const btnBuscarPadronRuc = document.getElementById('btnBuscarPadronRuc');
+    let consultaPadronActual = 0;
+
+    const estadoPadron = (mensaje, tipo = 'muted') => {
+      padronRucStatus.className = `form-text${tipo === 'warning' ? ' text-warning' : tipo === 'danger' ? ' text-danger' : tipo === 'success' ? ' text-success' : ''}`;
+      padronRucStatus.textContent = mensaje;
+    };
+
+    const actualizarReglasDocumento = () => {
+      const reglas = {
+        RUC: { minimo: 11, maximo: 11, patron: '[0-9]{11}', entrada: 'numeric', ayuda: 'El RUC debe tener exactamente 11 dígitos.' },
+        DNI: { minimo: 8, maximo: 8, patron: '[0-9]{8}', entrada: 'numeric', ayuda: 'El DNI debe tener exactamente 8 dígitos.' },
+        CE: { minimo: 6, maximo: 20, patron: '[A-Za-z0-9.-]{6,20}', entrada: 'text', ayuda: 'El CE debe tener entre 6 y 20 letras o números.' }
+      }[inputTipoDocumento.value] || { minimo: 1, maximo: 20, patron: '[A-Za-z0-9.-]{1,20}', entrada: 'text', ayuda: 'Usa entre 1 y 20 letras, números, puntos o guiones.' };
+      inputDocumento.minLength = reglas.minimo;
+      inputDocumento.maxLength = reglas.maximo;
+      inputDocumento.pattern = reglas.patron;
+      inputDocumento.inputMode = reglas.entrada;
+      inputDocumento.title = reglas.ayuda;
+      if (reglas.entrada === 'numeric') {
+        inputDocumento.dataset.digitsOnly = 'true';
+        inputDocumento.dataset.digitsMax = String(reglas.maximo);
+        inputDocumento.value = inputDocumento.value.replace(/[^0-9]/g, '').slice(0, reglas.maximo);
+      } else {
+        delete inputDocumento.dataset.digitsOnly;
+        delete inputDocumento.dataset.digitsMax;
+        inputDocumento.value = inputDocumento.value.replace(/[^A-Za-z0-9.-]/g, '').slice(0, reglas.maximo);
+      }
+    };
+
+    const limpiarAutorrellenoAnterior = () => {
+      [[inputEmpresa, 'padronAutollenado'], [inputDireccion, 'padronAutollenado']].forEach(([input, key]) => {
+        if (input.dataset[key] !== undefined && input.value === input.dataset[key]) input.value = '';
+        delete input.dataset[key];
+      });
+    };
+
+    const consultarPadronRuc = async () => {
+      const consulta = ++consultaPadronActual;
+      const ruc = inputDocumento.value.trim();
+      if (inputTipoDocumento.value !== 'RUC') {
+        estadoPadron('El padrón solo consulta documentos RUC.');
+        return;
+      }
+      if (!/^\d{11}$/.test(ruc)) {
+        estadoPadron(ruc ? 'El RUC debe tener 11 dígitos.' : 'Al ingresar un RUC de 11 dígitos se consultará el padrón local.', ruc ? 'warning' : 'muted');
+        return;
+      }
+      btnBuscarPadronRuc.disabled = true;
+      estadoPadron('Buscando RUC en el padrón local…');
+      try {
+        const response = await fetch(`/api/proveedores/padron-ruc/${ruc}`);
+        const data = await response.json().catch(() => ({}));
+        if (consulta !== consultaPadronActual || inputDocumento.value.trim() !== ruc) return;
+        if (response.status === 404) {
+          estadoPadron('RUC no encontrado en el padrón cargado. Puedes completar los datos manualmente.', 'warning');
+          return;
+        }
+        if (!response.ok) throw new Error(data.error || 'No se pudo consultar el padrón.');
+
+        if (!inputEmpresa.value.trim() || inputEmpresa.value === inputEmpresa.dataset.padronAutollenado) {
+          inputEmpresa.value = data.razonSocial || '';
+          inputEmpresa.dataset.padronAutollenado = inputEmpresa.value;
+        }
+        if (data.direccion && (!inputDireccion.value.trim() || inputDireccion.value === inputDireccion.dataset.padronAutollenado)) {
+          inputDireccion.value = data.direccion;
+          inputDireccion.dataset.padronAutollenado = inputDireccion.value;
+        }
+
+        const estado = String(data.estadoContribuyente || '').toUpperCase();
+        const condicion = String(data.condicionDomicilio || '').toUpperCase();
+        const alerta = estado !== 'ACTIVO' || (condicion && condicion !== 'HABIDO');
+        const detalles = [data.estadoContribuyente, data.condicionDomicilio, data.ubigeo ? `UBIGEO ${data.ubigeo}` : '']
+          .filter(Boolean).join(' · ');
+        estadoPadron(`Datos completados: ${detalles || 'RUC encontrado'}. ${alerta ? 'Verifica el estado antes de continuar.' : ''}`,
+          alerta ? 'warning' : 'success');
+      } catch (error) {
+        if (consulta === consultaPadronActual) estadoPadron(`${error.message} Puedes continuar con captura manual.`, 'danger');
+      } finally {
+        if (consulta === consultaPadronActual) btnBuscarPadronRuc.disabled = false;
+      }
+    };
+
+    const actualizarEstadoBusquedaRuc = () => {
+      consultaPadronActual += 1;
+      limpiarAutorrellenoAnterior();
+      const ruc = inputDocumento.value.trim();
+      const esRuc = inputTipoDocumento.value === 'RUC';
+      btnBuscarPadronRuc.hidden = !esRuc;
+      btnBuscarPadronRuc.disabled = !esRuc || !/^\d{11}$/.test(ruc);
+      if (!esRuc) {
+        estadoPadron('El padrón solo consulta RUC. También puedes registrar proveedores con DNI o CE.');
+        return;
+      }
+      if (!/^\d{11}$/.test(ruc)) {
+        estadoPadron(ruc ? 'El RUC debe tener exactamente 11 dígitos.' : 'Escribe un RUC de 11 dígitos y pulsa Buscar RUC.', ruc ? 'warning' : 'muted');
+        return;
+      }
+      estadoPadron('RUC listo. Pulsa Buscar RUC para completar razón social y domicilio.');
+    };
+
+    const renderEstado = (activo) => {
+      if (activo === false) return { texto: 'Inactivo', clase: 'text-bg-secondary', icono: '⏸️' };
+      return { texto: 'Activo', clase: 'text-bg-success', icono: '✅' };
+    };
+
+    const renderMensaje = (mensaje, icono = 'bi-truck', esError = false) => {
+      tablaBody.innerHTML = `
+        <tr>
+          <td colspan="9" class="text-center py-5">
+            <i class="bi ${icono} fs-1 d-block mb-2 ${esError ? 'text-danger' : 'text-secondary'}"></i>
+            ${escapeHtml(mensaje)}
+          </td>
+        </tr>
+      `;
+    };
+
+    const renderTarjetas = (lista) => {
+      const activos = lista.filter(item => item.activo !== false).length;
+      const inactivos = lista.length - activos;
+      statTotal.textContent = lista.length;
+      statActivos.textContent = activos;
+      statInactivos.textContent = inactivos;
+    };
+
+    const filtrarProveedores = () => {
+      if (!terminoBusqueda.trim()) return proveedores;
+      const texto = terminoBusqueda.trim().toLowerCase();
+      return proveedores.filter((p) =>
+        String(p.empresa ?? '').toLowerCase().includes(texto) ||
+        String(p.contacto ?? '').toLowerCase().includes(texto) ||
+        String(p.documento ?? '').toLowerCase().includes(texto) ||
+        String(p.email ?? '').toLowerCase().includes(texto) ||
+        String(p.categoria ?? '').toLowerCase().includes(texto)
+      );
+    };
+
+    const renderTabla = (lista) => {
+      if (!lista.length) {
+        renderMensaje('No existen proveedores registrados.');
+        renderTarjetas(lista);
+        return;
+      }
+
+      tablaBody.innerHTML = lista.map((p) => {
+        const estado = renderEstado(p.activo);
+        const ubicacion = [p.distrito, p.provincia, p.departamento].filter(Boolean).join(' - ') || '—';
+        return `
+          <tr>
+            <td>${escapeHtml(p.id)}</td>
+            <td>${escapeHtml(p.empresa)}</td>
+            <td>${escapeHtml(p.contacto)}</td>
+            <td>${escapeHtml(p.tipoDocumento || 'RUC')} - ${escapeHtml(p.documento)}</td>
+            <td>${escapeHtml(p.telefono || '—')}</td>
+            <td>${escapeHtml(p.email || '—')}</td>
+            <td>${escapeHtml(ubicacion)}</td>
+            <td><span class="badge badge-estado ${estado.clase}">${estado.icono} ${estado.texto}</span></td>
+            <td class="text-center">
+              <button class="btn btn-outline-primary btn-sm btnEditar" data-id="${escapeHtml(p.id)}" title="Editar"><i class="bi bi-pencil"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderTarjetas(lista);
+    };
+
+    const cargarProveedores = async () => {
+      try {
+        const response = await fetch('/api/proveedores');
+        const data = await response.json().catch(() => []);
+        if (!response.ok) throw new Error(data.error || 'No se pudo cargar la lista de proveedores.');
+        proveedores = data;
+        providerNotice.className = 'alert d-none mb-3';
+        renderTabla(filtrarProveedores());
+      } catch (error) {
+        providerNotice.textContent = error.message;
+        providerNotice.className = 'alert alert-danger mb-3';
+        renderMensaje('No se pudo cargar la información.', 'bi-exclamation-triangle', true);
+      }
+    };
+
+    const resetFormulario = () => {
+      formProveedor.reset();
+      inputId.value = '';
+      inputTipoDocumento.value = 'RUC';
+      actualizarReglasDocumento();
+      inputActivo.checked = true;
+      delete inputEmpresa.dataset.padronAutollenado;
+      delete inputDireccion.dataset.padronAutollenado;
+      actualizarEstadoBusquedaRuc();
+      modalProveedorLabel.textContent = 'Nuevo Proveedor';
+    };
+
+    const abrirModalEditar = (id) => {
+      const proveedor = proveedores.find((item) => String(item.id) === String(id));
+      if (!proveedor) return;
+
+      inputId.value = proveedor.id;
+      inputEmpresa.value = proveedor.empresa ?? '';
+      inputContacto.value = proveedor.contacto ?? '';
+      inputTipoDocumento.value = proveedor.tipoDocumento ?? 'RUC';
+      actualizarReglasDocumento();
+      inputDocumento.value = proveedor.documento ?? '';
+      inputCategoria.value = proveedor.categoria ?? '';
+      inputTelefono.value = proveedor.telefono ?? '';
+      inputEmail.value = proveedor.email ?? '';
+      inputDireccion.value = proveedor.direccion ?? '';
+      inputDistrito.value = proveedor.distrito ?? '';
+      inputProvincia.value = proveedor.provincia ?? '';
+      inputDepartamento.value = proveedor.departamento ?? '';
+      inputActivo.checked = proveedor.activo !== false;
+      actualizarEstadoBusquedaRuc();
+      modalProveedorLabel.textContent = 'Editar Proveedor';
+      modalProveedor.show();
+    };
+
+    const guardarProveedor = async (event) => {
+      event.preventDefault();
+      const id = inputId.value;
+      const payload = {
+        empresa: inputEmpresa.value.trim(),
+        contacto: inputContacto.value.trim(),
+        tipoDocumento: inputTipoDocumento.value,
+        documento: inputDocumento.value.trim(),
+        categoria: inputCategoria.value.trim(),
+        telefono: inputTelefono.value.trim(),
+        email: inputEmail.value.trim(),
+        direccion: inputDireccion.value.trim(),
+        distrito: inputDistrito.value.trim(),
+        provincia: inputProvincia.value.trim(),
+        departamento: inputDepartamento.value.trim(),
+        activo: inputActivo.checked,
+      };
+
+      if (!payload.empresa || !payload.contacto || !payload.documento) {
+        window.showAppToast('Completa empresa, contacto y documento.', 'warning');
+        return;
+      }
+
+      try {
+        const response = await fetch(id ? `/api/proveedores/${id}` : '/api/proveedores', {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'No se pudo guardar el proveedor.');
+        modalProveedor.hide();
+        resetFormulario();
+        terminoBusqueda = '';
+        inputBuscar.value = '';
+        await cargarProveedores();
+      } catch (error) {
+        providerNotice.textContent = error.message;
+        providerNotice.className = 'alert alert-danger mb-3';
+      }
+    };
+
+    btnNuevoProveedor.addEventListener('click', () => { resetFormulario(); modalProveedor.show(); });
+    inputDocumento.addEventListener('input', actualizarEstadoBusquedaRuc);
+    btnBuscarPadronRuc.addEventListener('click', consultarPadronRuc);
+    inputTipoDocumento.addEventListener('change', () => {
+      actualizarReglasDocumento();
+      actualizarEstadoBusquedaRuc();
+    });
+    actualizarReglasDocumento();
+    actualizarEstadoBusquedaRuc();
+    formProveedor.addEventListener('submit', guardarProveedor);
+    btnBuscar.addEventListener('click', () => { terminoBusqueda = inputBuscar.value; cargarProveedores(); });
+    inputBuscar.addEventListener('input', () => { terminoBusqueda = inputBuscar.value; renderTabla(filtrarProveedores()); });
+    inputBuscar.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); btnBuscar.click(); } });
+
+    tablaBody.addEventListener('click', (event) => {
+      const btnEditar = event.target.closest('.btnEditar');
+      if (btnEditar) abrirModalEditar(btnEditar.dataset.id);
+    });
+
+    modalProveedorEl.addEventListener('hidden.bs.modal', resetFormulario);
+
+    const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
+    document.addEventListener('DOMContentLoaded', function () {
+      const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+      const isMobile = window.innerWidth <= 992;
+      if (sidebarWrapper && typeof OverlayScrollbarsGlobal !== 'undefined' && OverlayScrollbarsGlobal.OverlayScrollbars && !isMobile) {
+        OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+          scrollbars: { theme: 'os-theme-light', autoHide: 'leave', clickScroll: true }
+        });
+      }
+    });
+
+    cargarProveedores();
+  })();
+</script>
+</body>
+</html>

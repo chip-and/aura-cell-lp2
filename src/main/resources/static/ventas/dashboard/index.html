@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+
+<meta charset="utf-8">
+
+<title>Sistema Integrado de Ventas | Dashboard</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Fuente -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
+/>
+
+<!-- OverlayScrollbars -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+/>
+
+<!-- Bootstrap Icons -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+/>
+
+<!-- Tabler -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+
+<!-- ApexCharts -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
+/>
+
+<!-- JSVectormap -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css"
+/>
+
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+</head>
+<!--end::Head-->
+
+<!--begin::Body-->
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+
+  <!-- Header -->
+  <nav class="app-header navbar navbar-expand bg-body">
+
+    <div class="container-fluid">
+
+      <!-- Menú izquierdo -->
+      <ul class="navbar-nav">
+
+        <li class="nav-item">
+          <a class="nav-link" data-app-toggle="sidebar" href="#" role="button">
+            <i class="bi bi-list"></i>
+          </a>
+        </li>
+
+        <li class="nav-item d-none d-md-block">
+          <a href="/ventas/dashboard/index.html" class="nav-link">
+            <i class="bi bi-cart3 me-1"></i>
+            <strong>Sistema Integrado de Ventas</strong>
+          </a>
+        </li>
+
+      </ul>
+
+      <!-- Menú derecho -->
+      <ul class="navbar-nav ms-auto">
+
+        <li class="nav-item">
+          <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+            <i class="bi bi-search"></i>
+          </a>
+        </li>
+
+        <!-- Notificaciones -->
+        <li class="nav-item dropdown">
+          <a class="nav-link" data-bs-toggle="dropdown" href="#">
+            <i class="bi bi-bell-fill"></i>
+            <span class="navbar-badge badge text-bg-danger">0</span>
+          </a>
+
+          <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+
+            <span class="dropdown-item dropdown-header">
+              Notificaciones
+            </span>
+
+            <div class="dropdown-divider"></div>
+
+            <a href="#" class="dropdown-item">
+              No hay notificaciones.
+            </a>
+
+          </div>
+        </li>
+
+        <!-- Usuario -->
+        <li class="nav-item dropdown user-menu">
+
+          <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+
+            <img
+              src="/dist/assets/img/user2-160x160.jpg"
+              class="user-image rounded-circle shadow"
+              alt="Usuario">
+
+            <span class="d-none d-md-inline">
+              Administrador
+            </span>
+
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+
+            <li class="user-header text-bg-primary">
+
+              <img
+                src="/dist/assets/img/user2-160x160.jpg"
+                class="rounded-circle shadow"
+                alt="Usuario">
+
+              <p>
+                Administrador
+                <small>Sistema Integrado de Ventas</small>
+              </p>
+
+            </li>
+
+            <li class="user-footer">
+
+              <a href="#" class="btn btn-outline-secondary">
+                Mi Perfil
+              </a>
+
+              <a href="#" class="btn btn-outline-danger float-end">
+                Cerrar Sesión
+              </a>
+
+            </li>
+
+          </ul>
+
+        </li>
+
+      </ul>
+
+    </div>
+
+  </nav>
+  <!--end::Header-->
+
+  <!-- Sidebar -->
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <a href="/ventas/dashboard/index.html" class="brand-link">
+        <i class="bi bi-cart3 text-primary fs-4 ms-2 me-2"></i>
+        <span class="brand-text fw-light">Sistema de Ventas</span>
+      </a>
+    </div>
+
+    <!-- Sidebar Wrapper -->
+    <div class="sidebar-wrapper">
+
+      <nav class="mt-2">
+
+        <ul class="nav sidebar-menu flex-column"
+
+            role="navigation"
+            data-accordion="false">
+
+          <!-- Dashboard -->
+          <li class="nav-item">
+            <a href="/ventas/dashboard/index.html" class="nav-link active">
+              <i class="nav-icon bi bi-speedometer2"></i>
+              <p>Dashboard</p>
+            </a>
+          </li>
+
+          <!-- Productos -->
+          <li class="nav-item">
+            <a href="/ventas/productos/index.html" class="nav-link">
+              <i class="nav-icon bi bi-box-seam"></i>
+              <p>Productos</p>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="/ventas/celulares/index.html" class="nav-link">
+              <i class="nav-icon bi bi-phone"></i>
+              <p>Celulares</p>
+            </a>
+          </li>
+
+          <!-- Categorías -->
+          <li class="nav-item">
+            <a href="/ventas/categorias/index.html" class="nav-link">
+              <i class="nav-icon bi bi-tags"></i>
+              <p>Categorías</p>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="/ventas/marcas/index.html" class="nav-link">
+              <i class="nav-icon bi bi-bookmark-star"></i>
+              <p>Marcas</p>
+            </a>
+          </li>
+
+          <!-- Clientes -->
+          <li class="nav-item">
+            <a href="/ventas/clientes/index.html" class="nav-link">
+              <i class="nav-icon bi bi-people"></i>
+              <p>Clientes</p>
+            </a>
+          </li>
+
+          <!-- Proveedores -->
+          <li class="nav-item">
+            <a href="/ventas/proveedores/index.html" class="nav-link">
+              <i class="nav-icon bi bi-truck"></i>
+              <p>Proveedores</p>
+            </a>
+          </li>
+
+          <!-- Compras -->
+          <li class="nav-item">
+            <a href="/ventas/compras/index.html" class="nav-link">
+              <i class="nav-icon bi bi-cart-plus"></i>
+              <p>Compras</p>
+            </a>
+          </li>
+
+          <!-- Ventas -->
+          <li class="nav-item">
+            <a href="/ventas/ventas/index.html" class="nav-link">
+              <i class="nav-icon bi bi-cash-stack"></i>
+              <p>Ventas</p>
+            </a>
+          </li>
+
+          <!-- Pedidos -->
+          <li class="nav-item">
+            <a href="/ventas/pedidos/index.html" class="nav-link">
+              <i class="nav-icon bi bi-bag-check"></i>
+              <p>Pedidos</p>
+            </a>
+          </li>
+
+          <!-- Inventario -->
+          <li class="nav-item">
+            <a href="/ventas/inventario/index.html" class="nav-link">
+              <i class="nav-icon bi bi-boxes"></i>
+              <p>Inventario</p>
+            </a>
+          </li>
+
+          <!-- Reportes -->
+          <li class="nav-item">
+            <a href="/ventas/reportes/index.html" class="nav-link">
+              <i class="nav-icon bi bi-bar-chart"></i>
+              <p>Reportes</p>
+            </a>
+          </li>
+
+          <!-- Usuarios -->
+          <li class="nav-item">
+            <a href="/ventas/usuarios/index.html" class="nav-link">
+              <i class="nav-icon bi bi-person-gear"></i>
+              <p>Usuarios</p>
+            </a>
+          </li>
+
+          <!-- Configuración -->
+          <li class="nav-item">
+            <a href="/ventas/configuracion/index.html" class="nav-link">
+              <i class="nav-icon bi bi-gear"></i>
+              <p>Configuración</p>
+            </a>
+          </li>
+
+        </ul>
+
+      </nav>
+
+    </div>
+
+  </aside>
+  <!--end::Sidebar-->
+
+  <!-- Main content -->
+  <main class="app-main">
+
+    <!-- Content Header -->
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-8">
+            <h1 class="h3 mb-1"><i class="bi bi-shop me-2 text-primary"></i>Resumen de ventas</h1>
+            <p class="text-secondary mb-0">Ventas, clientes e inventario en un vistazo.</p>
+          </div>
+          <div class="col-sm-4 d-flex justify-content-sm-end mt-3 mt-sm-0">
+            <a class="btn btn-primary" id="registerSaleButton" href="/ventas/ventas/index.html"><i class="bi bi-plus-lg me-2"></i>Registrar venta</a>
+          </div>
+          <div class="col-12">
+            <ol class="breadcrumb mt-3 mb-0">
+              <li class="breadcrumb-item">
+                <a href="/ventas/dashboard/index.html">Dashboard</a>
+              </li>
+              <li class="breadcrumb-item active" aria-current="page">Inicio</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--end::Content Header-->
+
+    <!-- Content -->
+    <div class="app-content">
+      <div class="container-fluid">
+
+        <!-- Tarjetas resumen -->
+        <div class="row g-3 mb-3">
+
+          <!-- Productos -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <article class="card h-100 dashboard-stat-card">
+              <div class="card-body d-flex justify-content-between gap-3">
+                <div><div class="small fw-semibold text-secondary">Productos</div><div class="h2 fw-bold my-2" id="metricProducts">—</div><a class="small fw-semibold text-decoration-none" href="/ventas/productos/index.html">Ver productos <i class="bi bi-arrow-right ms-1"></i></a></div>
+                <span class="dashboard-stat-icon text-primary"><i class="bi bi-box-seam"></i></span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Clientes -->
+          <div class="col-12 col-sm-6 col-xl-3" id="clientsMetricCard">
+            <article class="card h-100 dashboard-stat-card">
+              <div class="card-body d-flex justify-content-between gap-3">
+                <div><div class="small fw-semibold text-secondary">Clientes</div><div class="h2 fw-bold my-2" id="metricClients">—</div><a class="small fw-semibold text-decoration-none" href="/ventas/clientes/index.html">Ver clientes <i class="bi bi-arrow-right ms-1"></i></a></div>
+                <span class="dashboard-stat-icon text-success"><i class="bi bi-people"></i></span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Ventas -->
+          <div class="col-12 col-sm-6 col-xl-3" id="salesMetricCard">
+            <article class="card h-100 dashboard-stat-card">
+              <div class="card-body d-flex justify-content-between gap-3">
+                <div><div class="small fw-semibold text-secondary">Ventas de hoy</div><div class="h2 fw-bold my-2" id="metricSales">S/ 0.00</div><a class="small fw-semibold text-decoration-none" href="/ventas/ventas/index.html">Ver ventas <i class="bi bi-arrow-right ms-1"></i></a></div>
+                <span class="dashboard-stat-icon text-warning"><i class="bi bi-cash-stack"></i></span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Inventario -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <article class="card h-100 dashboard-stat-card">
+              <div class="card-body d-flex justify-content-between gap-3">
+                <div><div class="small fw-semibold text-secondary">Stock bajo</div><div class="h2 fw-bold my-2" id="metricLowStock">—</div><a class="small fw-semibold text-decoration-none" href="/ventas/inventario/index.html">Revisar inventario <i class="bi bi-arrow-right ms-1"></i></a></div>
+                <span class="dashboard-stat-icon text-danger"><i class="bi bi-exclamation-triangle"></i></span>
+              </div>
+            </article>
+          </div>
+
+        </div>
+
+        <!-- Últimas Ventas / Stock Bajo -->
+        <div class="row">
+
+          <!-- Últimas Ventas -->
+          <div class="col-md-6">
+            <div class="card mb-4">
+
+              <div class="card-header">
+                <h3 class="card-title">Últimas Ventas</h3>
+              </div>
+
+              <div class="card-body p-0">
+
+                <table class="table table-bordered table-hover mb-0">
+
+                  <thead>
+                    <tr>
+                      <th>Comprobante</th>
+                      <th>Cliente</th>
+                      <th>Total</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="recentSalesRows">
+                    <tr>
+                      <td colspan="4" class="text-center py-5">
+                        <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                        No existen ventas registradas.
+                      </td>
+                    </tr>
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Productos con Stock Bajo -->
+          <div class="col-md-6">
+            <div class="card mb-4">
+
+              <div class="card-header">
+                <h3 class="card-title">Productos con Stock Bajo</h3>
+              </div>
+
+              <div class="card-body p-0">
+
+                <table class="table table-striped mb-0">
+
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Stock</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="lowStockRows">
+                    <tr>
+                      <td colspan="2" class="text-center py-5">
+                        <i class="bi bi-exclamation-triangle fs-1 d-block mb-2 text-secondary"></i>
+                        No existen productos con stock bajo.
+                      </td>
+                    </tr>
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <section class="card mb-4">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div><h3 class="card-title mb-1">Celulares registrados</h3><div class="small text-secondary">Ordenados por fecha de registro, del más reciente al más antiguo.</div></div>
+            <a class="btn btn-outline-primary btn-sm" href="/ventas/celulares/index.html">Administrar celulares</a>
+          </div>
+          <div class="card-body"><div class="row g-3" id="recentPhonesGrid"><div class="col-12 text-center text-secondary py-3">Cargando celulares…</div></div></div>
+        </section>
+
+      </div>
+    </div>
+    <!--end::Content-->
+
+  </main>
+  <!--end::Main content-->
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="d-flex justify-content-between">
+      <div>
+        <strong>Copyright &copy; 2026 Sistema de Ventas.</strong>
+        Todos los derechos reservados.
+      </div>
+      <div>
+        <strong>Versión</strong> 1.0.0
+      </div>
+    </div>
+  </footer>
+
+</div>
+<!--end::App Wrapper-->
+
+<!-- =========================
+     LIBRERÍAS
+========================== -->
+
+<!-- OverlayScrollbars -->
+<script
+  src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
+  crossorigin="anonymous">
+</script>
+
+<!-- Popper -->
+<script
+  src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+  crossorigin="anonymous">
+</script>
+
+<!-- Bootstrap -->
+<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
+  crossorigin="anonymous">
+</script>
+
+<!-- =========================
+     CONFIGURACIÓN SIDEBAR
+========================== -->
+
+<script>
+  const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
+
+  const Default = {
+    scrollbarTheme: 'os-theme-light',
+    scrollbarAutoHide: 'leave',
+    scrollbarClickScroll: true,
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+
+    const sidebarWrapper =
+      document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+
+    const isMobile = window.innerWidth <= 992;
+
+    if (
+      sidebarWrapper &&
+      OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined &&
+      !isMobile
+    ) {
+      OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+        scrollbars: {
+          theme: Default.scrollbarTheme,
+          autoHide: Default.scrollbarAutoHide,
+          clickScroll: Default.scrollbarClickScroll,
+        },
+      });
+    }
+
+  });
+</script>
+
+<!-- =========================
+     TEMA CLARO / OSCURO
+========================== -->
+
+<script>
+  (() => {
+    'use strict';
+
+    const STORAGE_KEY = 'lte-theme';
+
+    const getStoredTheme = () => localStorage.getItem(STORAGE_KEY);
+
+    const setStoredTheme = (theme) =>
+      localStorage.setItem(STORAGE_KEY, theme);
+
+    const prefersDark = () =>
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    const getPreferredTheme = () => {
+      const stored = getStoredTheme();
+      if (stored) return stored;
+      return 'dark';
+    };
+
+    const setTheme = (theme) => {
+      const resolved =
+        theme === 'auto'
+          ? (prefersDark() ? 'dark' : 'light')
+          : theme;
+
+      document.documentElement.setAttribute(
+        'data-bs-theme',
+        resolved
+      );
+    };
+
+    setTheme(getPreferredTheme());
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      document
+        .querySelectorAll('[data-bs-theme-value]')
+        .forEach((toggle) => {
+
+          toggle.addEventListener('click', () => {
+
+            const theme =
+              toggle.getAttribute('data-bs-theme-value');
+
+            setStoredTheme(theme);
+
+            setTheme(theme);
+
+          });
+
+        });
+
+    });
+
+  })();
+</script>
+
+<!-- =========================
+     JAVASCRIPT DEL SISTEMA
+========================== -->
+
+
+<script>
+  (() => {
+    const money = value => `S/ ${Number(value || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const formatDate = value => {
+      if (!value) return '—';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('es-PE');
+    };
+    const cell = (row, value, className = '') => {
+      const td = document.createElement('td');
+      td.textContent = value ?? '—';
+      if (className) td.className = className;
+      row.appendChild(td);
+    };
+    const showEmpty = (tbody, columns, message) => {
+      const row = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = columns;
+      td.className = 'text-center text-secondary py-4';
+      td.textContent = message;
+      row.appendChild(td);
+      tbody.replaceChildren(row);
+    };
+    const load = async url => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`No se pudo cargar ${url}`);
+      return response.json();
+    };
+
+    Promise.allSettled([
+      load('/dashboard/resumen'),
+      load('/api/inventario/stock-bajo/productos'),
+      load('/api/celulares/paginado?page=0&size=6&sort=fechaCreacion,desc&sort=idCelular,desc')
+    ]).then(([summaryResult, stockResult, phonesResult]) => {
+      const salesBody = document.getElementById('recentSalesRows');
+      if (summaryResult.status === 'fulfilled') {
+        const summary = summaryResult.value;
+        document.getElementById('metricProducts').textContent = summary.totalProductos ?? 0;
+        document.getElementById('metricClients').textContent = summary.totalClientes ?? 0;
+        document.getElementById('metricSales').textContent = money(summary.ventasHoy);
+        document.getElementById('metricLowStock').textContent = summary.productosStockBajo ?? 0;
+        const sales = summary.ventasRecientes ?? [];
+        if (!sales.length) showEmpty(salesBody, 4, 'No existen ventas registradas.');
+        else {
+          salesBody.replaceChildren();
+          sales.forEach(sale => {
+            const row = document.createElement('tr');
+            cell(row, `Comp. #${sale.idcomprobante}`);
+            cell(row, sale.nombreCliente || `Cliente #${sale.idcliente}`);
+            cell(row, money(sale.total), 'text-end');
+            cell(row, formatDate(sale.fecha));
+            salesBody.appendChild(row);
+          });
+        }
+      } else showEmpty(salesBody, 4, 'No se pudieron cargar las ventas.');
+
+      const stockBody = document.getElementById('lowStockRows');
+      if (stockResult.status === 'fulfilled') {
+        const products = stockResult.value.slice(0, 6);
+        if (!products.length) showEmpty(stockBody, 2, 'No existen productos con stock bajo.');
+        else {
+          stockBody.replaceChildren();
+          products.forEach(product => {
+            const row = document.createElement('tr');
+            cell(row, product.nombre || product.codigo || `Producto #${product.idproducto}`);
+            cell(row, `${Number(product.cantidadTotal ?? 0)} / ${Number(product.stockMinimo ?? 0)}`, 'text-end');
+            stockBody.appendChild(row);
+          });
+        }
+      } else showEmpty(stockBody, 2, 'No se pudo cargar el inventario.');
+
+      const phonesGrid = document.getElementById('recentPhonesGrid');
+      if (phonesResult.status === 'fulfilled') {
+        const phonePage = phonesResult.value;
+        const phones = (Array.isArray(phonePage) ? phonePage : phonePage.content ?? [])
+          .slice()
+          .sort((a, b) => (new Date(b.fechaCreacion || 0) - new Date(a.fechaCreacion || 0)) || (Number(b.idCelular) - Number(a.idCelular)))
+          .slice(0, 6);
+        phonesGrid.replaceChildren();
+        if (!phones.length) {
+          const empty = document.createElement('div');
+          empty.className = 'col-12 text-center text-secondary py-3';
+          empty.textContent = 'Aún no hay celulares registrados.';
+          phonesGrid.appendChild(empty);
+        } else phones.forEach(phone => {
+          const col = document.createElement('div');
+          col.className = 'col-12 col-sm-6 col-xl-4';
+          const card = document.createElement('article');
+          card.className = 'registered-phone-card h-100';
+          const media = document.createElement('div');
+          media.className = 'registered-phone-media';
+          if (phone.imagenPrincipal) {
+            const image = document.createElement('img');
+            image.src = phone.imagenPrincipal;
+            image.alt = `Imagen de ${phone.modelo}`;
+            image.loading = 'lazy';
+            image.onerror = () => {
+              const placeholder = document.createElement('div');
+              placeholder.className = 'phone-gallery-placeholder';
+              placeholder.innerHTML = '<i class="bi bi-phone"></i><span>Agrega una foto</span>';
+              media.replaceChildren(placeholder);
+            };
+            media.appendChild(image);
+          } else {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'phone-gallery-placeholder';
+            placeholder.innerHTML = '<i class="bi bi-phone"></i><span>Agrega una foto</span>';
+            media.appendChild(placeholder);
+          }
+          const content = document.createElement('div');
+          content.className = 'p-3';
+          const title = document.createElement('h4');
+          title.className = 'h6 fw-bold mb-1';
+          title.textContent = phone.modelo || 'Celular';
+          const meta = document.createElement('div');
+          meta.className = 'small text-secondary';
+          meta.textContent = `Registrado: ${formatDate(phone.fechaCreacion)}`;
+          content.append(title, meta);
+          card.append(media, content);
+          col.appendChild(card);
+          phonesGrid.appendChild(col);
+        });
+      } else {
+        phonesGrid.replaceChildren();
+        const error = document.createElement('div');
+        error.className = 'col-12 text-center text-secondary py-3';
+        error.textContent = 'No se pudieron cargar los celulares.';
+        phonesGrid.appendChild(error);
+      }
+    });
+  })();
+</script>
+</body>
+</html>

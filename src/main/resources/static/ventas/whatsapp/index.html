@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notificaciones WhatsApp | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+  <style>
+    .wa-intro { border: 1px solid var(--bs-border-color); border-radius: 14px; background: radial-gradient(circle at 95% 0%, rgba(37,211,102,.14), transparent 38%), var(--bs-tertiary-bg); }
+    .wa-stat { height: 100%; padding: 18px; border: 1px solid var(--bs-border-color); border-radius: 14px; background: var(--bs-body-bg); }
+    .wa-stat span { color: var(--bs-secondary-color); font-size: .85rem; }
+    .wa-stat strong { display: block; margin-top: 8px; font-size: 1.4rem; }
+    .wa-table { min-width: 850px; }
+    .wa-phone { white-space: nowrap; }
+  </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body"><div class="container-fluid"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Ventas celulares</a><span class="navbar-text text-secondary">Notificaciones por WhatsApp</span></div></nav>
+  <main class="app-main">
+    <div class="app-content-header"><div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2"><div><h1>Notificaciones WhatsApp</h1><p class="text-secondary mb-0">Elige quién puede recibir en su celular los avisos que ya genera el sistema.</p></div><button id="refresh" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button></div></div>
+    <div class="app-content"><div class="container-fluid">
+      <div id="notice" class="alert d-none" role="status"></div>
+      <section class="wa-intro p-3 p-lg-4 mb-4"><div class="d-flex gap-3 align-items-start"><i class="bi bi-whatsapp fs-3 text-success"></i><div><strong id="integrationTitle">Consultando conexión</strong><div id="integrationText" class="text-secondary mt-1">Revisando la configuración de WhatsApp Business.</div><div class="small text-secondary mt-2">Para que el envío funcione, configura Meta WhatsApp Cloud API y una plantilla aprobada con dos campos en el cuerpo: <code>{{1}}</code> para el título y <code>{{2}}</code> para el mensaje. El token se guarda solo en el servidor.</div></div></div></section>
+      <section class="card mb-4"><div class="card-header"><h2 class="card-title fw-bold mb-0"><i class="bi bi-person-check me-2"></i>Mi cuenta</h2></div><div class="card-body"><p class="text-secondary">Puedes recibir en tu propio número los avisos dirigidos a tu usuario, incluso si no tienes una ficha de trabajador.</p><div class="row align-items-end g-3"><div class="col-md-5"><label class="form-label" for="myWhatsappPhone">Mi número de WhatsApp</label><input id="myWhatsappPhone" class="form-control" type="tel" inputmode="numeric" maxlength="15" pattern="(?:[0-9]{7,15})?" placeholder="51910563151" title="Ingresa solo números, entre 7 y 15 dígitos."><div class="form-hint">Solo números. Para un móvil peruano de 9 dígitos se agrega el código +51 al enviar.</div></div><div class="col-md-3"><span id="myWhatsappStatus" class="badge text-bg-secondary">Consultando</span><small id="myWhatsappConsent" class="d-block text-secondary mt-2"></small></div><div class="col-md-4 d-flex flex-wrap gap-2"><button id="saveMyWhatsapp" class="btn btn-success"><i class="bi bi-whatsapp me-1"></i>Guardar y activar</button><button id="disableMyWhatsapp" class="btn btn-outline-danger" hidden>Desactivar</button></div></div><div id="myWhatsappNotice" class="small mt-3" role="status"></div></div></section>
+      <div class="row g-3 mb-4"><div class="col-sm-6 col-xl-4"><div class="wa-stat"><span>Trabajadores activos</span><strong id="activeCount">—</strong></div></div><div class="col-sm-6 col-xl-4"><div class="wa-stat"><span>Autorizados para WhatsApp</span><strong id="enabledCount">—</strong></div></div><div class="col-sm-6 col-xl-4"><div class="wa-stat"><span>Envío listo</span><strong id="readyCount">—</strong></div></div></div>
+      <section class="card"><div class="card-header"><h2 class="card-title fw-bold mb-0"><i class="bi bi-people me-2"></i>Personal y permisos</h2></div><div class="table-responsive"><table class="table table-hover align-middle mb-0 wa-table"><thead><tr><th>Trabajador</th><th>Teléfono</th><th>Cuenta del sistema</th><th>Estado laboral</th><th>WhatsApp</th><th>Consentimiento</th><th>Acción</th></tr></thead><tbody id="workerRows"><tr><td colspan="7" class="text-center text-secondary py-5">Cargando trabajadores…</td></tr></tbody></table></div></section>
+      <p class="small text-secondary mt-3 mb-0">Al desactivar una ficha de trabajador, su permiso de WhatsApp se apaga automáticamente. Si cambia su número, vuelve a confirmar el permiso para ese nuevo teléfono.</p>
+    </div></div>
+  </main>
+</div>
+<script>
+(() => {
+  const api='/api/whatsapp-notificaciones';
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const notice=document.getElementById('notice');
+  let panel=null,mine=null;
+  const tell=(message,kind='success')=>{notice.textContent=message;notice.className=`alert alert-${kind}`;notice.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  async function responseError(response){const body=await response.json().catch(()=>({}));throw new Error(body.mensaje||body.error||body.message||`Error HTTP ${response.status}`);}
+  const dateLabel=value=>value?new Date(value).toLocaleString('es-PE',{dateStyle:'medium',timeStyle:'short'}):'Sin registro';
+
+  function draw(){
+    const workers=panel.trabajadores||[];
+    const eligible=workers.filter(worker=>worker.activo&&worker.cuentaActiva&&worker.whatsappHabilitado&&worker.telefonoCoincide).length;
+    document.getElementById('activeCount').textContent=workers.filter(worker=>worker.activo).length;
+    document.getElementById('enabledCount').textContent=workers.filter(worker=>worker.whatsappHabilitado).length;
+    document.getElementById('readyCount').textContent=panel.envioActivo?eligible:'Pausado';
+
+    const title=document.getElementById('integrationTitle'),text=document.getElementById('integrationText');
+    if(panel.envioActivo){title.textContent='WhatsApp está configurado y habilitado.';title.className='text-success';text.textContent='Los avisos nuevos llegarán a los trabajadores activos autorizados que tengan una cuenta activa enlazada.';}
+    else if(!panel.configuracionCompleta){title.textContent='Falta conectar WhatsApp Business.';title.className='text-warning';text.textContent='Puedes registrar los permisos desde aquí. El sistema no enviará mensajes hasta completar las variables de WhatsApp en la configuración del servidor.';}
+    else{title.textContent='La conexión está lista, pero el envío está apagado.';title.className='text-warning';text.textContent='Activa WHATSAPP_ENABLED en la configuración del servidor cuando quieras empezar a enviar avisos.';}
+
+    document.getElementById('myWhatsappPhone').value=mine?.telefono||'';
+    const ownStatus=document.getElementById('myWhatsappStatus');
+    ownStatus.textContent=mine?.habilitada?(panel.envioActivo?'Activo':'Activo · pendiente de conexión'):'Desactivado';
+    ownStatus.className=`badge ${mine?.habilitada?(panel.envioActivo?'text-bg-success':'text-bg-warning'):'text-bg-secondary'}`;
+    document.getElementById('myWhatsappConsent').textContent=mine?.consentimientoFecha?`Autorizado el ${dateLabel(mine.consentimientoFecha)}`:'Todavía no has autorizado un número.';
+    document.getElementById('disableMyWhatsapp').hidden=!mine?.habilitada;
+
+    const body=document.getElementById('workerRows');body.replaceChildren();
+    if(!workers.length){body.innerHTML='<tr><td colspan="7" class="text-center text-secondary py-5">Todavía no hay trabajadores registrados.</td></tr>';return;}
+    workers.forEach(worker=>{
+      const tr=document.createElement('tr');
+      const phone=worker.telefono||'Sin teléfono';
+      const account=worker.cuentaActiva?'<span class="badge text-bg-success">Activa</span>':'<span class="badge text-bg-secondary">Sin cuenta activa</span>';
+      let status='Desactivado',badge='text-bg-secondary';
+      if(!worker.activo){status='Trabajador inactivo';}
+      else if(worker.whatsappHabilitado&&!worker.telefonoCoincide){status='Confirmar teléfono';badge='text-bg-warning';}
+      else if(worker.whatsappHabilitado&&!worker.cuentaActiva){status='Falta cuenta activa';badge='text-bg-warning';}
+      else if(worker.whatsappHabilitado&&panel.envioActivo){status='Activo';badge='text-bg-success';}
+      else if(worker.whatsappHabilitado){status='Activado · pendiente de conexión';badge='text-bg-warning';}
+      const name=`${worker.nombre||''} ${worker.apellido||''}`.trim();
+      const canEnable=worker.activo&&worker.telefonoValido;
+      const buttonLabel=worker.whatsappHabilitado?'Desactivar':'Activar';
+      const buttonClass=worker.whatsappHabilitado?'btn-outline-danger':'btn-outline-success';
+      const disabled=worker.whatsappHabilitado?'':(!canEnable?'disabled':'');
+      tr.innerHTML=`<td><strong>${esc(name)}</strong><small class="d-block text-secondary">${esc(worker.cargo)}</small></td><td class="wa-phone">${esc(phone)}${worker.whatsappHabilitado&&!worker.telefonoCoincide?'<small class="d-block text-warning">El número cambió desde la autorización.</small>':''}${!worker.telefonoValido?'<small class="d-block text-danger">Registra un móvil válido primero.</small>':''}</td><td>${account}</td><td><span class="badge ${worker.activo?'text-bg-success':'text-bg-secondary'}">${worker.activo?'Activo':'Inactivo'}</span></td><td><span class="badge ${badge}">${esc(status)}</span>${worker.whatsappHabilitado&&!worker.cuentaActiva?'<small class="d-block text-secondary mt-1">Enlaza una cuenta activa para que reciba los avisos de la app.</small>':''}</td><td>${esc(dateLabel(worker.consentimientoFecha))}</td><td><button class="btn btn-sm ${buttonClass}" data-worker="${worker.idTrabajador}" ${disabled}>${buttonLabel}</button></td>`;
+      tr.querySelector('button').addEventListener('click',()=>change(worker));body.appendChild(tr);
+    });
+  }
+
+  async function load(){
+    const body=document.getElementById('workerRows');body.innerHTML='<tr><td colspan="7" class="text-center text-secondary py-5">Cargando trabajadores…</td></tr>';
+    try{const [response,mineResponse]=await Promise.all([fetch(api),fetch(`${api}/mi-cuenta`)]);if(!response.ok)await responseError(response);if(!mineResponse.ok)await responseError(mineResponse);[panel,mine]=await Promise.all([response.json(),mineResponse.json()]);draw();}
+    catch(error){body.innerHTML=`<tr><td colspan="7" class="text-center text-danger py-5">${esc(error.message)}</td></tr>`;}
+  }
+
+  async function change(worker){
+    const enabling=!worker.whatsappHabilitado;
+    if(enabling&&!window.confirm(`Confirma que ${worker.nombre} ${worker.apellido} aceptó recibir por WhatsApp los avisos dirigidos a su cuenta del sistema. Se guardará la fecha de autorización.`))return;
+    if(!enabling&&!window.confirm(`¿Desactivar los avisos de WhatsApp para ${worker.nombre} ${worker.apellido}?`))return;
+    try{
+      const response=await fetch(`${api}/${worker.idTrabajador}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({habilitada:enabling,consentimientoConfirmado:enabling})});
+      if(!response.ok)await responseError(response);tell(enabling?'WhatsApp activado para este trabajador.':'WhatsApp desactivado para este trabajador.');await load();
+    }catch(error){tell(error.message,'danger');}
+  }
+
+  async function saveMine(enabled){
+    const phone=document.getElementById('myWhatsappPhone').value.trim();
+    if(enabled&&!window.confirm('Confirma que este número es tuyo y autorizas recibir por WhatsApp los avisos dirigidos a tu cuenta.'))return;
+    try{
+      const response=await fetch(`${api}/mi-cuenta`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({telefono:phone,habilitada:enabled,consentimientoConfirmado:enabled})});
+      if(!response.ok)await responseError(response);mine=await response.json();tell(enabled?'Tu número quedó guardado y autorizado.':'Tus avisos de WhatsApp quedaron desactivados.');await load();
+    }catch(error){tell(error.message,'danger');}
+  }
+
+  document.getElementById('refresh').addEventListener('click',load);
+  document.getElementById('saveMyWhatsapp').addEventListener('click',()=>saveMine(true));
+  document.getElementById('disableMyWhatsapp').addEventListener('click',()=>saveMine(false));
+  fetch('/auth/me').then(async response=>{if(!response.ok)throw new Error('La sesión no es válida.');const user=await response.json();if(user.rol!=='ADMIN'){document.querySelector('main').innerHTML='<div class="container py-5"><div class="alert alert-danger">Este módulo está disponible únicamente para administradores.</div>';return;}await load();}).catch(error=>tell(error.message,'danger'));
+})();
+</script>
+</body>
+</html>

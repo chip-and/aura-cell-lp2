@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Celulares | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css"><script src="/ventas/auth.js"></script>
+</head>
+<body class="bg-body-tertiary">
+<header class="navbar bg-white border-bottom px-3"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Sistema de ventas</a><nav class="d-flex flex-wrap gap-3"><a href="/ventas/productos/index.html">Productos</a><a href="/ventas/pedidos/index.html">Pedidos</a><a href="/ventas/marcas/index.html">Marcas</a><a href="/ventas/categorias/index.html">Categorías</a></nav></header>
+<main class="container-fluid p-3 p-lg-4">
+  <div class="mb-4"><h1 class="h3 mb-1">Catálogo de celulares</h1><p class="text-secondary mb-0">Administra modelos, fotos, precios y existencias. Los registros se ordenan por fecha.</p></div>
+  <div id="notice" class="alert d-none" role="status"></div>
+  <section class="card mb-4"><div class="card-header"><h2 class="h5 card-title fw-bold mb-0" id="formTitle">Agregar celular</h2></div><form id="phoneForm"><input id="phoneId" type="hidden"><div class="card-body"><div class="row g-3">
+    <div class="col-md-4"><label class="form-label" for="model">Modelo</label><input class="form-control" id="model" maxlength="150" required></div>
+    <div class="col-md-4"><label class="form-label" for="brand">Marca</label><select class="form-select" id="brand" required></select></div>
+    <div class="col-md-4"><label class="form-label" for="category">Categoría</label><select class="form-select" id="category" required></select></div>
+    <div class="col-md-3"><label class="form-label" for="code">Código</label><input class="form-control" id="code" maxlength="50" required></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="cost">Costo de compra</label><input class="form-control" id="cost" type="number" min="0" step="0.01"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="price">Precio de venta</label><input class="form-control" id="price" type="number" min="0.01" step="0.01" required></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="stock">Stock</label><input class="form-control" id="stock" type="number" min="0" step="1" value="0" required></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="minimum">Stock mínimo</label><input class="form-control" id="minimum" type="number" min="0" step="1" value="5"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="ram">RAM (GB)</label><input class="form-control" id="ram" type="number" min="0" step="1" value="0" required></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="storage">Almacenamiento (GB)</label><input class="form-control" id="storage" type="number" min="0" step="1" value="0" required></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="screen">Pantalla (pulgadas)</label><input class="form-control" id="screen" type="number" min="0" step="0.1"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="resolution">Resolución</label><input class="form-control" id="resolution" maxlength="50"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="processor">Procesador</label><input class="form-control" id="processor" maxlength="100"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="rearCamera">Cámara trasera (MP)</label><input class="form-control" id="rearCamera" type="number" min="0" step="0.1"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="frontCamera">Cámara frontal (MP)</label><input class="form-control" id="frontCamera" type="number" min="0" step="0.1"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="battery">Batería (mAh)</label><input class="form-control" id="battery" type="number" min="0" step="1"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="os">Sistema operativo</label><input class="form-control" id="os" maxlength="50"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="color">Color</label><input class="form-control" id="color" maxlength="30"></div>
+    <div class="col-sm-6 col-md-3"><label class="form-label" for="weight">Peso (g)</label><input class="form-control" id="weight" type="number" min="0" step="1"></div>
+    <div class="col-md-6"><label class="form-label" for="connectivity">Conectividad</label><input class="form-control" id="connectivity" maxlength="200" placeholder="5G, WiFi, Bluetooth"></div>
+    <div class="col-md-6"><label class="form-label" for="image">Imagen principal (URL)</label><input class="form-control" id="image" maxlength="500" type="url" placeholder="https://…"><div class="form-text">También puedes subir una foto desde tu dispositivo.</div></div>
+    <div class="col-md-6"><label class="form-label" for="imageFile">Subir foto del celular</label><input class="form-control" id="imageFile" type="file" accept="image/jpeg,image/png"><div class="form-text">JPG o PNG, máximo 5 MB.</div></div>
+    <div class="col-12" id="imagePreviewWrap" hidden><img id="imagePreview" class="phone-form-preview" alt="Vista previa de la imagen del celular"></div>
+    <div class="col-12"><label class="form-label" for="extraImages">Imágenes adicionales (URLs separadas por coma)</label><input class="form-control" id="extraImages" maxlength="2000"></div>
+    <div class="col-12"><label class="form-label" for="description">Descripción</label><textarea class="form-control" id="description" rows="2"></textarea></div>
+    <div class="col-12 d-flex gap-4"><div class="form-check"><input class="form-check-input" id="featured" type="checkbox"><label class="form-check-label" for="featured">Destacado</label></div><div class="form-check" id="activeWrap" hidden><input class="form-check-input" id="active" type="checkbox" checked><label class="form-check-label" for="active">Activo</label></div></div>
+  </div></div><div class="card-footer d-flex justify-content-between"><button class="btn btn-light" id="cancelEdit" type="button" hidden>Cancelar edición</button><button class="btn btn-primary" id="savePhone" type="submit">Guardar celular</button></div></form></section>
+  <section class="card"><div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><h2 class="h5 card-title fw-bold mb-0">Celulares registrados</h2><div class="d-flex flex-wrap gap-2"><input class="form-control form-control-sm" id="phoneSearch" type="search" placeholder="Buscar modelo, código o marca" aria-label="Buscar celulares"><select class="form-select form-select-sm" id="dateOrder" aria-label="Ordenar por fecha"><option value="desc">Más recientes primero</option><option value="asc">Más antiguos primero</option></select><button class="btn btn-outline-secondary btn-sm" id="refresh" type="button">Actualizar</button></div></div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Imagen</th><th>Modelo</th><th>Fecha de registro</th><th>Código</th><th>Marca</th><th>Precio de venta</th><th>Stock</th><th>Estado</th><th></th></tr></thead><tbody id="phones"><tr><td colspan="9" class="text-center text-secondary py-4">Cargando…</td></tr></tbody></table></div></section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), api = '/api/celulares';
+  let phones = [], brands = [], categories = [];
+  let previewObjectUrl = null;
+  const notify = (text, type = 'danger') => { $('notice').textContent = text; $('notice').className = `alert alert-${type}`; };
+  const money = value => `S/ ${Number(value || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  async function json(url, options) { const response = await fetch(url, options); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || data.message || `Error ${response.status}`); return data; }
+  function formPayload() { const number = id => $(id).value === '' ? null : Number($(id).value); return { modelo: $('model').value.trim(), marca: { idMarca: Number($('brand').value) }, categoria: { idCategoria: Number($('category').value) }, codigo: $('code').value.trim(), precioCompra: number('cost'), precioVenta: number('price'), stock: number('stock'), stockMinimo: number('minimum'), ramGb: number('ram'), almacenamientoGb: number('storage'), pantallaPulgadas: number('screen'), resolucion: $('resolution').value.trim() || null, procesador: $('processor').value.trim() || null, camaraTraseraMp: number('rearCamera'), camaraFrontalMp: number('frontCamera'), bateriaMah: number('battery'), sistemaOperativo: $('os').value.trim() || null, color: $('color').value.trim() || null, pesoGramos: number('weight'), conectividad: $('connectivity').value.trim() || null, imagenPrincipal: $('image').value.trim() || null, imagenesAdicionales: $('extraImages').value.trim() || null, descripcion: $('description').value.trim() || null, destacado: $('featured').checked, activo: $('active').checked }; }
+  function showPreview(src) { if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; } $('imagePreviewWrap').hidden = !src; if (src) $('imagePreview').src = src; else $('imagePreview').removeAttribute('src'); }
+  function placeholder() { const box = document.createElement('div'); box.className = 'phone-thumb-placeholder'; const icon = document.createElement('i'); icon.className = 'bi bi-phone'; box.appendChild(icon); return box; }
+  function phoneImage(phone, className) { if (!phone.imagenPrincipal) return placeholder(); const image = document.createElement('img'); image.className = className; image.src = phone.imagenPrincipal; image.alt = `Imagen de ${phone.modelo}`; image.loading = 'lazy'; image.onerror = () => image.replaceWith(placeholder()); return image; }
+  function formatDate(value) { if (!value) return '—'; const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }); }
+  function clearForm() { $('phoneForm').reset(); $('phoneId').value = ''; $('formTitle').textContent = 'Agregar celular'; $('savePhone').textContent = 'Guardar celular'; $('cancelEdit').hidden = true; $('activeWrap').hidden = true; $('stock').value = 0; $('minimum').value = 5; $('ram').value = 0; $('storage').value = 0; showPreview(''); }
+  function beginEdit(phone) { $('phoneId').value = phone.idCelular; $('formTitle').textContent = `Editar ${phone.modelo}`; $('savePhone').textContent = 'Guardar cambios'; $('cancelEdit').hidden = false; $('activeWrap').hidden = false; $('model').value = phone.modelo || ''; $('brand').value = phone.idMarca || ''; $('category').value = phone.idCategoria || ''; $('code').value = phone.codigo || ''; $('cost').value = phone.precioCompra ?? ''; $('price').value = phone.precioVenta ?? ''; $('stock').value = phone.stock ?? 0; $('minimum').value = phone.stockMinimo ?? 5; $('ram').value = phone.ramGb ?? 0; $('storage').value = phone.almacenamientoGb ?? 0; $('screen').value = phone.pantallaPulgadas ?? ''; $('resolution').value = phone.resolucion || ''; $('processor').value = phone.procesador || ''; $('rearCamera').value = phone.camaraTraseraMp ?? ''; $('frontCamera').value = phone.camaraFrontalMp ?? ''; $('battery').value = phone.bateriaMah ?? ''; $('os').value = phone.sistemaOperativo || ''; $('color').value = phone.color || ''; $('weight').value = phone.pesoGramos ?? ''; $('connectivity').value = phone.conectividad || ''; $('image').value = phone.imagenPrincipal || ''; $('imageFile').value = ''; showPreview(phone.imagenPrincipal || ''); $('extraImages').value = phone.imagenesAdicionales || ''; $('description').value = phone.descripcion || ''; $('featured').checked = Boolean(phone.destacado); $('active').checked = phone.activo !== false; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function normalizarBusqueda(value) { return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es'); }
+  function renderPhones() {
+    const body = $('phones');
+    const term = normalizarBusqueda($('phoneSearch').value.trim());
+    const visible = phones.filter(phone => {
+      const brand = brands.find(item => item.idMarca === phone.idMarca)?.nombre || '';
+      const category = categories.find(item => item.idCategoria === phone.idCategoria)?.nombre || '';
+      const searchText = normalizarBusqueda([phone.modelo, phone.codigo, brand, category, phone.color, phone.procesador, phone.sistemaOperativo].join(' '));
+      return searchText.includes(term);
+    });
+    body.replaceChildren();
+    if (!phones.length || !visible.length) {
+      const row = document.createElement('tr'), cell = document.createElement('td');
+      cell.colSpan = 9;
+      cell.className = 'text-center text-secondary py-4';
+      cell.textContent = phones.length ? 'No hay celulares que coincidan con la búsqueda.' : 'No hay celulares registrados.';
+      row.appendChild(cell); body.appendChild(row); return;
+    }
+    visible.forEach(phone => {
+      const row = document.createElement('tr'), imageCell = document.createElement('td');
+      imageCell.appendChild(phoneImage(phone, 'phone-thumb')); row.appendChild(imageCell);
+      [phone.modelo, formatDate(phone.fechaCreacion), phone.codigo, brands.find(item => item.idMarca === phone.idMarca)?.nombre || '—', money(phone.precioVenta), phone.stock, phone.activo ? 'Activo' : 'Inactivo'].forEach((value, index) => {
+        const td = document.createElement('td'); td.textContent = value ?? '—';
+        if (index === 5 && Number(phone.stock) <= Number(phone.stockMinimo)) td.className = 'text-warning fw-semibold';
+        row.appendChild(td);
+      });
+      const actions = document.createElement('td'), edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'btn btn-outline-primary btn-sm me-1'; edit.textContent = 'Editar';
+      edit.addEventListener('click', () => beginEdit(phone)); actions.appendChild(edit);
+      if (phone.activo) {
+        const deactivate = document.createElement('button'); deactivate.type = 'button';
+        deactivate.className = 'btn btn-outline-danger btn-sm'; deactivate.textContent = 'Desactivar';
+        deactivate.addEventListener('click', async () => {
+          if (!confirm(`¿Desactivar ${phone.modelo}?`)) return;
+          try { await json(`${api}/${phone.idCelular}`, { method: 'DELETE' }); await loadPhones(); notify('Celular desactivado.', 'success'); }
+          catch (error) { notify(error.message); }
+        });
+        actions.appendChild(deactivate);
+      }
+      row.appendChild(actions); body.appendChild(row);
+    });
+  }
+  async function loadPhones() {
+    try {
+      phones = await json(api);
+      const direction = $('dateOrder').value === 'asc' ? 1 : -1;
+      phones.sort((a, b) => {
+        const difference = new Date(a.fechaCreacion || 0) - new Date(b.fechaCreacion || 0);
+        return difference ? difference * direction : (Number(a.idCelular) - Number(b.idCelular)) * direction;
+      });
+      renderPhones();
+    } catch (error) {
+      const row = document.createElement('tr'), cell = document.createElement('td');
+      cell.colSpan = 9; cell.className = 'text-center text-danger py-4'; cell.textContent = error.message;
+      row.appendChild(cell); $('phones').replaceChildren(row);
+    }
+  }
+  $('image').addEventListener('input', () => { if ($('image').value) showPreview($('image').value); });
+  $('imageFile').addEventListener('change', () => { const file = $('imageFile').files[0]; if (!file) return; if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = URL.createObjectURL(file); $('imagePreviewWrap').hidden = false; $('imagePreview').src = previewObjectUrl; });
+  $('phoneForm').addEventListener('submit', async event => { event.preventDefault(); const button = $('savePhone'); button.disabled = true; try { const id = $('phoneId').value, url = id ? `${api}/${id}` : api, method = id ? 'PUT' : 'POST', file = $('imageFile').files[0]; const saved = await json(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formPayload()) }); const phoneId = id || saved.idCelular; if (file) { const formData = new FormData(); formData.append('imagen', file); try { await json(`${api}/${phoneId}/imagen`, { method: 'POST', body: formData }); } catch (imageError) { clearForm(); await loadPhones(); notify(`La ficha se guardó, pero no se pudo subir la imagen: ${imageError.message}`); return; } } clearForm(); await loadPhones(); notify(id ? 'Celular actualizado.' : 'Celular registrado.', 'success'); } catch (error) { notify(error.message); } finally { button.disabled = false; } });
+  $('phoneSearch').addEventListener('input', renderPhones);
+  $('cancelEdit').addEventListener('click', clearForm); $('refresh').addEventListener('click', loadPhones); $('dateOrder').addEventListener('change', loadPhones);
+  Promise.all([json('/api/marcas/activas'), json('/api/categorias/activas')]).then(([brandList, categoryList]) => { brands = brandList; categories = categoryList; [['brand', brands, 'idMarca'], ['category', categories, 'idCategoria']].forEach(([id, values, key]) => { const select = $(id); select.replaceChildren(new Option('Selecciona una opción', '')); values.forEach(item => select.add(new Option(item.nombre, item[key]))); }); return loadPhones(); }).catch(error => notify(error.message));
+})();
+</script>
+</body>
+</html>

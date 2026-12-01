@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compras | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"><link rel="stylesheet" href="/ventas/ui.css"><script src="/ventas/auth.js"></script>
+</head>
+<body class="bg-body-tertiary">
+<header class="navbar bg-white border-bottom px-3"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Sistema de ventas</a><nav class="d-flex gap-3"><a href="/ventas/proveedores/index.html">Proveedores</a><a href="/ventas/inventario/index.html">Inventario</a><a href="/ventas/reportes/index.html">Reportes</a></nav></header>
+<main class="container-fluid p-3 p-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4"><div><h1 class="h3 mb-1">Compras a proveedores</h1><p class="text-secondary mb-0">Registra ingresos de productos y mantiene el kardex actualizado.</p></div><span class="badge text-bg-primary px-3 py-2">Inventario integrado</span></div>
+  <div id="notice" class="alert d-none" role="status"></div>
+  <section class="card mb-4"><div class="card-header"><h2 class="h5 card-title fw-bold mb-0">Registrar compra</h2></div><form id="purchaseForm"><div class="card-body">
+    <div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label" for="supplier">Proveedor</label><select class="form-select" id="supplier" required><option value="">Cargando proveedores…</option></select></div><div class="col-md-6"><label class="form-label" for="observations">Observaciones</label><input class="form-control" id="observations" maxlength="500" placeholder="Factura del proveedor, referencia o nota"></div></div>
+    <div class="d-flex justify-content-between align-items-center mb-2"><h3 class="h6 fw-bold mb-0">Productos recibidos</h3><button class="btn btn-outline-primary btn-sm" type="button" id="addLine"><i class="bi bi-plus-lg me-1"></i>Agregar producto</button></div>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Producto</th><th style="width:130px">Cantidad</th><th style="width:180px">Costo unitario</th><th class="text-end" style="width:140px">Importe</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+    <div class="d-flex justify-content-end"><div class="col-md-5 col-lg-4"><div class="d-flex justify-content-between py-1"><span>Subtotal</span><strong id="subtotal">S/ 0.00</strong></div><div class="d-flex justify-content-between py-1"><span>IGV (18%)</span><strong id="tax">S/ 0.00</strong></div><div class="d-flex justify-content-between border-top mt-2 pt-2 fs-5"><span>Total</span><strong id="total">S/ 0.00</strong></div></div></div>
+  </div><div class="card-footer text-end"><button class="btn btn-primary" id="savePurchase" type="submit">Guardar compra e ingresar stock</button></div></form></section>
+  <section class="card"><div class="card-header d-flex justify-content-between align-items-center"><h2 class="h5 card-title fw-bold mb-0">Historial de compras</h2><button class="btn btn-outline-secondary btn-sm" id="refresh" type="button">Actualizar</button></div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Fecha</th><th>Número</th><th>Proveedor</th><th class="text-end">Subtotal</th><th class="text-end">IGV</th><th class="text-end">Total</th><th>Estado</th><th></th></tr></thead><tbody id="history"><tr><td colspan="8" class="text-center text-secondary py-4">Cargando…</td></tr></tbody></table></div></section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), api = '/api/compras';
+  let products = [], suppliers = [];
+  const notice = (message, type = 'danger') => { $('notice').textContent = message; $('notice').className = `alert alert-${type}`; };
+  const currency = value => `S/ ${Number(value || 0).toFixed(2)}`;
+  async function json(url, options) { const response = await fetch(url, options); const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.error || `Error ${response.status}`); return body; }
+  function addLine() {
+    const row = document.createElement('tr');
+    row.innerHTML = '<td><select class="form-select" data-product required></select></td><td><input class="form-control" data-quantity type="number" min="1" step="1" value="1" required></td><td><input class="form-control" data-price type="number" min="0.01" step="0.01" required></td><td class="text-end" data-line-total>S/ 0.00</td><td><button class="btn btn-outline-danger btn-sm" type="button" aria-label="Quitar producto"><i class="bi bi-trash"></i></button></td>';
+    const select = row.querySelector('[data-product]'); select.add(new Option('Selecciona un producto', ''));
+    products.forEach(p => select.add(new Option(`${p.nombre} · ${p.codigo}`, p.idproducto)));
+    select.addEventListener('change', () => { const p = products.find(item => String(item.idproducto) === select.value); if (p) row.querySelector('[data-price]').value = p.ultimoPrecioCompra || ''; totalize(); });
+    row.querySelectorAll('input').forEach(input => input.addEventListener('input', totalize));
+    row.querySelector('button').addEventListener('click', () => { if ($('lines').rows.length > 1) row.remove(); totalize(); });
+    $('lines').appendChild(row); totalize();
+  }
+  function totalize() {
+    let subtotal = 0;
+    [...$('lines').rows].forEach(row => { const amount = Number(row.querySelector('[data-quantity]').value || 0) * Number(row.querySelector('[data-price]').value || 0); subtotal += amount; row.querySelector('[data-line-total]').textContent = currency(amount); });
+    const igv = Math.round(subtotal * 18) / 100; $('subtotal').textContent = currency(subtotal); $('tax').textContent = currency(igv); $('total').textContent = currency(subtotal + igv);
+  }
+  async function loadHistory() {
+    const tbody = $('history');
+    try {
+      const purchases = await json(api); tbody.replaceChildren();
+      if (!purchases.length) { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-secondary py-4">No hay compras registradas.</td></tr>'; return; }
+      purchases.forEach(p => {
+        const row = document.createElement('tr');
+        [`${new Date(p.fechaCompra).toLocaleString('es-PE')}`, p.numeroCompra, suppliers.find(s => s.id === p.idProveedor)?.empresa || `Proveedor ${p.idProveedor}`, currency(p.subtotal), currency(p.igv), currency(p.total), p.estado].forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); });
+        const action = document.createElement('td');
+        if (p.estado === 'REGISTRADA') { const button = document.createElement('button'); button.className = 'btn btn-outline-danger btn-sm'; button.textContent = 'Anular'; button.addEventListener('click', async () => { if (!confirm(`¿Anular la compra ${p.numeroCompra}?`)) return; try { await json(`${api}/${p.idCompra}/anular`, { method: 'PUT' }); await loadHistory(); notice('Compra anulada y stock descontado del inventario.', 'success'); } catch (e) { notice(e.message); } }); action.appendChild(button); }
+        row.appendChild(action); tbody.appendChild(row);
+      });
+    } catch (error) { const row = document.createElement('tr'), cell = document.createElement('td'); cell.colSpan = 8; cell.className = 'text-center text-danger py-4'; cell.textContent = error.message; row.appendChild(cell); tbody.replaceChildren(row); }
+  }
+  $('purchaseForm').addEventListener('submit', async event => {
+    event.preventDefault(); const button = $('savePurchase'); button.disabled = true;
+    const payload = { idProveedor: Number($('supplier').value), observaciones: $('observations').value.trim(), items: [...$('lines').rows].map(row => ({ idProducto: Number(row.querySelector('[data-product]').value), cantidad: Number(row.querySelector('[data-quantity]').value), precioUnitario: Number(row.querySelector('[data-price]').value) })) };
+    try { const purchase = await json(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); notice(`Compra ${purchase.numeroCompra} registrada y stock actualizado.`, 'success'); $('purchaseForm').reset(); products = await json('/api/productos/activos'); $('lines').replaceChildren(); addLine(); await loadHistory(); }
+    catch (error) { notice(error.message); } finally { button.disabled = false; }
+  });
+  $('addLine').addEventListener('click', addLine); $('refresh').addEventListener('click', loadHistory);
+  Promise.all([json('/api/proveedores'), json('/api/productos/activos')]).then(([s, p]) => {
+    suppliers = s.filter(item => item.activo); products = p;
+    const select = $('supplier'); select.replaceChildren(new Option('Selecciona un proveedor', '')); suppliers.forEach(item => select.add(new Option(`${item.empresa} · ${item.documento}`, item.id)));
+    if (!products.length) notice('Primero registra productos activos para crear compras.');
+    addLine(); loadHistory();
+  }).catch(error => notice(error.message));
+})();
+</script>
+</body>
+</html>

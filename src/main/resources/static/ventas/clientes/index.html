@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>Sistema Integrado de Ventas | Clientes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <style>
+    .badge-estado {
+      font-size: .8rem;
+      font-weight: 600;
+      padding: .4em .65em;
+    }
+    .small-box-stat .value {
+      font-size: 1.9rem;
+      font-weight: 700;
+    }
+  </style>
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js?v=clientes-doc-types"></script>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-app-toggle="sidebar" href="#" role="button">
+            <i class="bi bi-list"></i>
+          </a>
+        </li>
+        <li class="nav-item d-none d-md-block">
+          <a href="/ventas/dashboard/index.html" class="nav-link">
+            <i class="bi bi-cart3 me-1"></i>
+            <strong>Sistema Integrado de Ventas</strong>
+          </a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+            <i class="bi bi-search"></i>
+          </a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link" data-bs-toggle="dropdown" href="#">
+            <i class="bi bi-bell-fill"></i>
+            <span class="navbar-badge badge text-bg-danger">0</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+            <span class="dropdown-item dropdown-header">Notificaciones</span>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item">No hay notificaciones.</a>
+          </div>
+        </li>
+
+        <li class="nav-item dropdown user-menu">
+          <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+            <img src="/dist/assets/img/user2-160x160.jpg" class="user-image rounded-circle shadow" alt="Usuario">
+            <span class="d-none d-md-inline">Administrador</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+            <li class="user-header text-bg-primary">
+              <img src="/dist/assets/img/user2-160x160.jpg" class="rounded-circle shadow" alt="Usuario">
+              <p>
+                Administrador
+                <small>Sistema Integrado de Ventas</small>
+              </p>
+            </li>
+            <li class="user-footer">
+              <a href="#" class="btn btn-outline-secondary">Mi Perfil</a>
+              <a href="#" class="btn btn-outline-danger float-end">Cerrar Sesión</a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/ventas/dashboard/index.html" class="brand-link">
+        <i class="bi bi-cart3 text-primary fs-4 ms-2 me-2"></i>
+        <span class="brand-text fw-light">Sistema de Ventas</span>
+      </a>
+    </div>
+
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column" role="navigation" data-accordion="false">
+          <li class="nav-item">
+            <a href="/ventas/dashboard/index.html" class="nav-link">
+              <i class="nav-icon bi bi-speedometer2"></i>
+              <p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/productos/index.html" class="nav-link">
+              <i class="nav-icon bi bi-box-seam"></i>
+              <p>Productos</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/categorias/index.html" class="nav-link">
+              <i class="nav-icon bi bi-tags"></i>
+              <p>Categorías</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/clientes/index.html" class="nav-link active">
+              <i class="nav-icon bi bi-people"></i>
+              <p>Clientes</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/proveedores/index.html" class="nav-link">
+              <i class="nav-icon bi bi-truck"></i>
+              <p>Proveedores</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/compras/index.html" class="nav-link">
+              <i class="nav-icon bi bi-cart-plus"></i>
+              <p>Compras</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/ventas/index.html" class="nav-link">
+              <i class="nav-icon bi bi-cash-stack"></i>
+              <p>Ventas</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/inventario/index.html" class="nav-link">
+              <i class="nav-icon bi bi-boxes"></i>
+              <p>Inventario</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/reportes/index.html" class="nav-link">
+              <i class="nav-icon bi bi-bar-chart"></i>
+              <p>Reportes</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/usuarios/index.html" class="nav-link">
+              <i class="nav-icon bi bi-person-gear"></i>
+              <p>Usuarios</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/configuracion/index.html" class="nav-link">
+              <i class="nav-icon bi bi-gear"></i>
+              <p>Configuración</p>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-6">
+            <h3 class="mb-0">
+              <i class="bi bi-people me-2"></i>
+              Gestión de Clientes
+            </h3>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-end">
+              <li class="breadcrumb-item"><a href="/ventas/dashboard/index.html">Dashboard</a></li>
+              <li class="breadcrumb-item active">Clientes</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="row mb-3">
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-primary">
+              <div class="card-body">
+                <div class="value" id="statTotal">0</div>
+                <div>Total</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-success">
+              <div class="card-body">
+                <div class="value" id="statActivos">0</div>
+                <div>Activos</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-secondary">
+              <div class="card-body">
+                <div class="value" id="statInactivos">0</div>
+                <div>Inactivos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header">
+            <div class="row align-items-center g-2">
+              <div class="col-md-4">
+                <button type="button" class="btn btn-primary" id="btnNuevoCliente">
+                  <i class="bi bi-plus-circle me-1"></i>
+                  Nuevo Cliente
+                </button>
+              </div>
+              <div class="col-md-8">
+                <div class="input-group justify-content-md-end">
+                  <input type="text" class="form-control" placeholder="Buscar cliente..." id="txtBuscar" style="max-width: 300px;">
+                  <button class="btn btn-success" id="btnBuscar" type="button">
+                    <i class="bi bi-search me-1"></i>
+                    Buscar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title mb-0">
+              <i class="bi bi-list-ul me-1"></i>
+              Lista de Clientes
+            </h3>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover mb-0 text-nowrap">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Documento</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th>Ubicación</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaClientesBody">
+                  <tr>
+                    <td colspan="8" class="text-center py-5">
+                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      Cargando clientes...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="d-flex justify-content-between">
+      <div>
+        <strong>Copyright &copy; 2026 Sistema de Ventas.</strong>
+        Todos los derechos reservados.
+      </div>
+      <div>
+        <strong>Versión</strong> 1.0.0
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="modal fade" id="modalCliente" tabindex="-1" aria-labelledby="modalClienteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="formCliente">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalClienteLabel">Nuevo Cliente</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body">
+          <input type="hidden" id="clienteId">
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="clienteNombres" class="form-label">Nombres</label>
+              <input type="text" class="form-control" id="clienteNombres" minlength="2" maxlength="100" pattern="[\p{L}\p{M}][\p{L}\p{M} .'-]{0,99}" autocomplete="given-name" title="Usa letras, espacios, apóstrofos o guiones; no se permiten números." required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="clienteApellidos" class="form-label">Apellidos</label>
+              <input type="text" class="form-control" id="clienteApellidos" minlength="2" maxlength="100" pattern="[\p{L}\p{M}][\p{L}\p{M} .'-]{0,99}" autocomplete="family-name" title="Usa letras, espacios, apóstrofos o guiones; no se permiten números." required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="clienteTipoDocumento" class="form-label">Tipo Documento</label>
+              <select class="form-select" id="clienteTipoDocumento" disabled>
+                <option value="">Cargando tipos de documento...</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="clienteNumeroDocumento" class="form-label">Número Documento</label>
+              <input type="text" class="form-control" id="clienteNumeroDocumento" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="clienteGenero" class="form-label">Género</label>
+              <select class="form-select" id="clienteGenero">
+                <option value="M">Masculino</option>
+                <option value="F">Femenino</option>
+                <option value="O">Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="clienteEmail" class="form-label">Email</label>
+              <input type="email" class="form-control" id="clienteEmail">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="clienteTelefono" class="form-label">Teléfono</label>
+              <input type="tel" inputmode="numeric" class="form-control" id="clienteTelefono" maxlength="15" pattern="(?:[0-9]{7,15})?" title="Ingresa solo números: entre 7 y 15 dígitos. Para el código de país, escribe 51 sin el signo +.">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="clienteDireccion" class="form-label">Dirección</label>
+            <input type="text" class="form-control" id="clienteDireccion">
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="clienteDistrito" class="form-label">Distrito</label>
+              <input type="text" class="form-control" id="clienteDistrito">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="clienteProvincia" class="form-label">Provincia</label>
+              <input type="text" class="form-control" id="clienteProvincia">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="clienteDepartamento" class="form-label">Departamento</label>
+              <input type="text" class="form-control" id="clienteDepartamento">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="clienteFechaNacimiento" class="form-label">Fecha de Nacimiento</label>
+              <input type="date" class="form-control" id="clienteFechaNacimiento">
+            </div>
+            <div class="col-md-6 d-flex align-items-center">
+              <div class="form-check form-switch mt-4">
+                <input class="form-check-input" type="checkbox" id="clienteActivo" checked>
+                <label class="form-check-label" for="clienteActivo">Cliente activo</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save me-1"></i>
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+
+
+<script>
+  (() => {
+    'use strict';
+
+    const API_URL = '/api/clientes';
+    let clientes = [];
+    let tiposDocumento = [];
+    let terminoBusqueda = '';
+    let secuenciaCargaClientes = 0;
+
+    const tablaBody = document.getElementById('tablaClientesBody');
+    const escaparHtml = (value) => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+    const nombreTipoDocumento = (id) => tiposDocumento.find(tipo => String(tipo.id) === String(id))?.nombre ?? 'Documento';
+    const statTotal = document.getElementById('statTotal');
+    const statActivos = document.getElementById('statActivos');
+    const statInactivos = document.getElementById('statInactivos');
+    const inputBuscar = document.getElementById('txtBuscar');
+    const btnBuscar = document.getElementById('btnBuscar');
+    const btnNuevoCliente = document.getElementById('btnNuevoCliente');
+    const formCliente = document.getElementById('formCliente');
+    const modalClienteEl = document.getElementById('modalCliente');
+    const modalCliente = new bootstrap.Modal(modalClienteEl);
+    const modalClienteLabel = document.getElementById('modalClienteLabel');
+
+    const inputId = document.getElementById('clienteId');
+    const inputNombres = document.getElementById('clienteNombres');
+    const inputApellidos = document.getElementById('clienteApellidos');
+    const inputTipoDocumento = document.getElementById('clienteTipoDocumento');
+    const inputNumeroDocumento = document.getElementById('clienteNumeroDocumento');
+    const inputGenero = document.getElementById('clienteGenero');
+    const inputEmail = document.getElementById('clienteEmail');
+    const inputTelefono = document.getElementById('clienteTelefono');
+    const inputDireccion = document.getElementById('clienteDireccion');
+    const inputDistrito = document.getElementById('clienteDistrito');
+    const inputProvincia = document.getElementById('clienteProvincia');
+    const inputDepartamento = document.getElementById('clienteDepartamento');
+    const inputFechaNacimiento = document.getElementById('clienteFechaNacimiento');
+    const inputActivo = document.getElementById('clienteActivo');
+
+    const actualizarReglasDocumento = () => {
+      const tipo = tiposDocumento.find(item => String(item.id) === String(inputTipoDocumento.value));
+      const nombre = String(tipo?.nombre ?? '').toUpperCase();
+      const reglas = nombre.includes('RUC')
+        ? { minimo: 11, maximo: 11, patron: '[0-9]{11}', entrada: 'numeric', ayuda: 'El RUC debe tener exactamente 11 dígitos.' }
+        : nombre.includes('DNI')
+          ? { minimo: 8, maximo: 8, patron: '[0-9]{8}', entrada: 'numeric', ayuda: 'El DNI debe tener exactamente 8 dígitos.' }
+          : { minimo: 6, maximo: 20, patron: '[A-Za-z0-9.-]{6,20}', entrada: 'text', ayuda: 'Usa entre 6 y 20 letras, números, puntos o guiones.' };
+      inputNumeroDocumento.minLength = reglas.minimo;
+      inputNumeroDocumento.maxLength = reglas.maximo;
+      inputNumeroDocumento.pattern = reglas.patron;
+      inputNumeroDocumento.inputMode = reglas.entrada;
+      inputNumeroDocumento.title = reglas.ayuda;
+      if (reglas.entrada === 'numeric') {
+        inputNumeroDocumento.dataset.digitsOnly = 'true';
+        inputNumeroDocumento.dataset.digitsMax = String(reglas.maximo);
+        inputNumeroDocumento.value = inputNumeroDocumento.value.replace(/[^0-9]/g, '').slice(0, reglas.maximo);
+      } else {
+        delete inputNumeroDocumento.dataset.digitsOnly;
+        delete inputNumeroDocumento.dataset.digitsMax;
+        inputNumeroDocumento.value = inputNumeroDocumento.value.replace(/[^A-Za-z0-9.-]/g, '').slice(0, reglas.maximo);
+      }
+    };
+
+    inputTipoDocumento.addEventListener('change', actualizarReglasDocumento);
+
+    const renderEstado = (activo) => {
+      if (activo === false) {
+        return { texto: 'Inactivo', clase: 'text-bg-secondary', icono: '⏸️' };
+      }
+      return { texto: 'Activo', clase: 'text-bg-success', icono: '✅' };
+    };
+
+    const renderMensaje = (mensaje, icono = 'bi-people', esError = false) => {
+      tablaBody.innerHTML = `
+        <tr>
+          <td colspan="8" class="text-center py-5">
+            <i class="bi ${icono} fs-1 d-block mb-2 ${esError ? 'text-danger' : 'text-secondary'}"></i>
+            ${escaparHtml(mensaje)}
+          </td>
+        </tr>
+      `;
+    };
+
+    const renderTarjetas = (lista) => {
+      const activos = lista.filter(item => item.activo !== false).length;
+      const inactivos = lista.length - activos;
+      statTotal.textContent = lista.length;
+      statActivos.textContent = activos;
+      statInactivos.textContent = inactivos;
+    };
+
+    const filtrarClientes = () => {
+      if (!terminoBusqueda.trim()) return clientes;
+      const texto = terminoBusqueda.trim().toLowerCase();
+      return clientes.filter((cliente) =>
+        String(cliente.nombres ?? '').toLowerCase().includes(texto) ||
+        String(cliente.apellidos ?? '').toLowerCase().includes(texto) ||
+        String(cliente.numeroDocumento ?? '').toLowerCase().includes(texto) ||
+        String(cliente.email ?? '').toLowerCase().includes(texto) ||
+        String(cliente.telefono ?? '').toLowerCase().includes(texto)
+      );
+    };
+
+    const renderTabla = (lista) => {
+      if (!lista.length) {
+        renderMensaje('No existen clientes registrados.');
+        renderTarjetas(lista);
+        return;
+      }
+
+      tablaBody.innerHTML = lista.map((cliente) => {
+        const estado = renderEstado(cliente.activo);
+        const ubicacion = [cliente.distrito, cliente.provincia, cliente.departamento]
+          .filter(Boolean)
+          .join(' - ') || '—';
+
+        return `
+          <tr>
+            <td>${escaparHtml(cliente.idCliente)}</td>
+            <td>${escaparHtml(cliente.nombres)} ${escaparHtml(cliente.apellidos)}</td>
+            <td>${escaparHtml(nombreTipoDocumento(cliente.idTipoDocumento))} - ${escaparHtml(cliente.numeroDocumento)}</td>
+            <td>${escaparHtml(cliente.email || '—')}</td>
+            <td>${escaparHtml(cliente.telefono || '—')}</td>
+            <td>${escaparHtml(ubicacion)}</td>
+            <td>
+              <span class="badge badge-estado ${estado.clase}">${estado.icono} ${estado.texto}</span>
+            </td>
+            <td class="text-center">
+              <button class="btn btn-outline-primary btn-sm me-1 btnEditar" data-id="${escaparHtml(cliente.idCliente)}" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderTarjetas(lista);
+    };
+
+    const leerMensajeError = async (respuesta) => {
+      const texto = await respuesta.text();
+      if (!texto) return `Error HTTP ${respuesta.status}`;
+      try {
+        const cuerpo = JSON.parse(texto);
+        const detalles = cuerpo.details ? Object.values(cuerpo.details).filter(Boolean).join(' ') : '';
+        return detalles || cuerpo.message || cuerpo.mensaje || cuerpo.error || `Error HTTP ${respuesta.status}`;
+      } catch {
+        return texto;
+      }
+    };
+
+    const cargarTiposDocumento = async () => {
+      inputTipoDocumento.disabled = true;
+      inputTipoDocumento.replaceChildren(new Option('Cargando tipos de documento...', ''));
+
+      try {
+        const respuesta = await fetch(`${API_URL}/tipos-documento`);
+        if (!respuesta.ok) throw new Error(await leerMensajeError(respuesta));
+
+        tiposDocumento = await respuesta.json();
+        if (!Array.isArray(tiposDocumento) || tiposDocumento.length === 0) {
+          throw new Error('No hay tipos de documento activos configurados.');
+        }
+
+        inputTipoDocumento.replaceChildren(...tiposDocumento.map(tipo => {
+          const opcion = document.createElement('option');
+          opcion.value = String(tipo.id);
+          opcion.textContent = tipo.nombre;
+          return opcion;
+        }));
+        inputTipoDocumento.disabled = false;
+        actualizarReglasDocumento();
+      } catch (error) {
+        inputTipoDocumento.replaceChildren(new Option(`No se pudieron cargar los tipos de documento: ${error.message}`, ''));
+        throw error;
+      }
+    };
+
+    const cargarClientes = async () => {
+      const secuencia = ++secuenciaCargaClientes;
+      renderMensaje('Cargando clientes...', 'bi-arrow-repeat');
+
+      try {
+        const endpoint = terminoBusqueda.trim() ? `${API_URL}/buscar?termino=${encodeURIComponent(terminoBusqueda.trim())}` : API_URL;
+        const respuesta = await fetch(endpoint);
+
+        if (!respuesta.ok) {
+          throw new Error(await leerMensajeError(respuesta));
+        }
+
+        const resultados = await respuesta.json();
+        if (secuencia !== secuenciaCargaClientes) return;
+        clientes = resultados;
+        renderTabla(filtrarClientes());
+      } catch (error) {
+        if (secuencia !== secuenciaCargaClientes) return;
+        console.error('No se pudo cargar los clientes:', error);
+        const mensaje = error instanceof TypeError
+          ? `No se pudo conectar con la API de clientes en ${window.location.origin}.`
+          : `La API respondió con un error al cargar clientes: ${error.message}`;
+        renderMensaje(mensaje, 'bi-exclamation-triangle', true);
+      }
+    };
+
+    const resetFormulario = () => {
+      formCliente.reset();
+      inputId.value = '';
+      inputTipoDocumento.value = tiposDocumento[0] ? String(tiposDocumento[0].id) : '';
+      actualizarReglasDocumento();
+      inputGenero.value = 'M';
+      inputActivo.checked = true;
+      modalClienteLabel.textContent = 'Nuevo Cliente';
+    };
+
+    const abrirModalEditar = (id) => {
+      const cliente = clientes.find((item) => String(item.idCliente) === String(id));
+      if (!cliente) return;
+
+      inputId.value = cliente.idCliente;
+      inputNombres.value = cliente.nombres ?? '';
+      inputApellidos.value = cliente.apellidos ?? '';
+      inputTipoDocumento.value = String(cliente.idTipoDocumento ?? '');
+      actualizarReglasDocumento();
+      inputNumeroDocumento.value = cliente.numeroDocumento ?? '';
+      inputGenero.value = cliente.genero ?? 'M';
+      inputEmail.value = cliente.email ?? '';
+      inputTelefono.value = cliente.telefono ?? '';
+      inputDireccion.value = cliente.direccion ?? '';
+      inputDistrito.value = cliente.distrito ?? '';
+      inputProvincia.value = cliente.provincia ?? '';
+      inputDepartamento.value = cliente.departamento ?? '';
+      inputFechaNacimiento.value = cliente.fechaNacimiento ? cliente.fechaNacimiento.split('T')[0] : '';
+      inputActivo.checked = cliente.activo !== false;
+      modalClienteLabel.textContent = 'Editar Cliente';
+      modalCliente.show();
+    };
+
+    const valorFecha = (valor) => {
+      if (!valor) return null;
+      const fecha = String(valor).trim();
+      if (!fecha) return null;
+      if (fecha.includes('T')) return fecha;
+      return `${fecha}T00:00:00`;
+    };
+
+    const guardarCliente = async (event) => {
+      event.preventDefault();
+
+      const id = inputId.value;
+      const payload = {
+        nombres: inputNombres.value.trim(),
+        apellidos: inputApellidos.value.trim(),
+        idTipoDocumento: Number(inputTipoDocumento.value),
+        numeroDocumento: inputNumeroDocumento.value.trim(),
+        email: inputEmail.value.trim() || null,
+        telefono: inputTelefono.value.trim(),
+        direccion: inputDireccion.value.trim(),
+        distrito: inputDistrito.value.trim(),
+        provincia: inputProvincia.value.trim(),
+        departamento: inputDepartamento.value.trim(),
+        fechaNacimiento: valorFecha(inputFechaNacimiento.value),
+        genero: inputGenero.value,
+        activo: inputActivo.checked,
+      };
+
+      if (!payload.nombres || !payload.apellidos || !payload.numeroDocumento) {
+        window.showAppToast('Completa nombres, apellidos y número de documento.', 'warning');
+        return;
+      }
+      if (!Number.isInteger(payload.idTipoDocumento) || payload.idTipoDocumento <= 0) {
+        window.showAppToast('Selecciona un tipo de documento válido.', 'warning');
+        return;
+      }
+
+      try {
+        const respuesta = await fetch(id ? `${API_URL}/${id}` : API_URL, {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!respuesta.ok) {
+          throw new Error(await leerMensajeError(respuesta));
+        }
+
+        modalCliente.hide();
+        resetFormulario();
+        terminoBusqueda = '';
+        inputBuscar.value = '';
+        await cargarClientes();
+      } catch (error) {
+        console.error('No se pudo guardar el cliente:', error);
+        window.showAppToast(error.message || 'No se pudo guardar el cliente. Verifica la conexión con la API.', 'danger');
+      }
+    };
+
+    btnNuevoCliente.addEventListener('click', () => {
+      resetFormulario();
+      modalCliente.show();
+    });
+
+    formCliente.addEventListener('submit', guardarCliente);
+
+    btnBuscar.addEventListener('click', () => {
+      window.clearTimeout(temporizadorBusquedaClientes);
+      terminoBusqueda = inputBuscar.value;
+      cargarClientes();
+    });
+
+    let temporizadorBusquedaClientes;
+    inputBuscar.addEventListener('input', () => {
+      window.clearTimeout(temporizadorBusquedaClientes);
+      temporizadorBusquedaClientes = window.setTimeout(() => {
+        terminoBusqueda = inputBuscar.value;
+        cargarClientes();
+      }, 220);
+    });
+
+    inputBuscar.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        btnBuscar.click();
+      }
+    });
+
+    tablaBody.addEventListener('click', (event) => {
+      const btnEditar = event.target.closest('.btnEditar');
+
+      if (btnEditar) {
+        abrirModalEditar(btnEditar.dataset.id);
+      }
+    });
+
+    modalClienteEl.addEventListener('hidden.bs.modal', resetFormulario);
+
+    const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
+    const Default = {
+      scrollbarTheme: 'os-theme-light',
+      scrollbarAutoHide: 'leave',
+      scrollbarClickScroll: true,
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
+      const isMobile = window.innerWidth <= 992;
+
+      if (sidebarWrapper && typeof OverlayScrollbarsGlobal !== 'undefined' && OverlayScrollbarsGlobal.OverlayScrollbars && !isMobile) {
+        OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
+          scrollbars: {
+            theme: Default.scrollbarTheme,
+            autoHide: Default.scrollbarAutoHide,
+            clickScroll: Default.scrollbarClickScroll,
+          },
+        });
+      }
+    });
+
+    cargarTiposDocumento()
+      .then(cargarClientes)
+      .catch(error => {
+        console.error('No se pudieron cargar los tipos de documento:', error);
+        const mensaje = error instanceof TypeError
+          ? `No se pudo conectar con la API de clientes en ${window.location.origin}.`
+          : `No se pudieron cargar los tipos de documento: ${error.message}`;
+        renderMensaje(mensaje, 'bi-exclamation-triangle', true);
+      });
+  })();
+</script>
+</body>
+</html>

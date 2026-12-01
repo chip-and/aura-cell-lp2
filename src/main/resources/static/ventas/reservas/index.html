@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitudes de reserva | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css"><script src="/ventas/auth.js"></script>
+  <style>
+    dialog { width: min(480px, calc(100vw - 24px)); max-width: none; padding: 0; border: 0; border-radius: 16px; color: #172b4d; box-shadow: 0 24px 80px rgba(15, 23, 42, .3); }
+    dialog::backdrop { background: rgba(15, 23, 42, .55); }
+    .payment-dialog-header, .payment-dialog-body, .payment-dialog-footer { padding: 18px 22px; }
+    .payment-dialog-header, .payment-dialog-footer { border-bottom: 1px solid #e2e8f0; }
+    .payment-dialog-footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #e2e8f0; border-bottom: 0; }
+    .payment-dialog-body .form-control, .payment-dialog-body .form-select { min-height: 42px; }
+    html[data-bs-theme="dark"] dialog { color: #e2e8f0; background: #111827; }
+    html[data-bs-theme="dark"] .payment-dialog-header, html[data-bs-theme="dark"] .payment-dialog-footer { border-color: #334155; }
+  </style>
+</head>
+<body class="bg-body-tertiary">
+<header class="navbar bg-white border-bottom px-3"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Sistema de ventas</a><nav class="d-flex flex-wrap gap-3"><a href="/ventas/ventas/index.html">Ventas</a><a href="/ventas/pedidos/index.html">Pedidos</a><a href="/ventas/celulares/index.html">Celulares</a></nav></header>
+<main class="container-fluid p-3 p-lg-4">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4"><div><h1 class="h3 mb-1">Solicitudes de reserva</h1><p class="text-secondary mb-0">Las reservas duran cinco horas. Revisa los pagos que informó el cliente y verifica cada abono.</p></div><button class="btn btn-outline-secondary" id="refresh" type="button"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Actualizar</button></div>
+  <div id="notice" class="alert d-none" role="status" aria-live="polite"></div>
+  <div class="alert alert-info"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>El portal no procesa tarjetas automáticamente. El cliente informa el método y la referencia; verifica el abono en la cuenta o terminal oficial. Al confirmar el pago se registra fecha y hora y se descuenta el stock una sola vez. En pagos con tarjeta solo se guardan y muestran los últimos cuatro dígitos.</div>
+  <section class="card"><div class="card-header d-flex align-items-center justify-content-between"><h2 class="h5 card-title fw-bold mb-0">Últimas solicitudes</h2><span id="count" class="badge text-bg-light border"></span></div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Fecha</th><th>Código</th><th>Cliente</th><th>Contacto</th><th>Celular</th><th>Cantidad</th><th>Monto</th><th>Pago</th><th>Estado</th><th>Atender</th></tr></thead><tbody id="requests"><tr><td colspan="10" class="text-center text-secondary py-4">Cargando solicitudes…</td></tr></tbody></table></div></section>
+</main>
+<dialog id="paymentDialog" aria-labelledby="paymentTitle">
+  <form id="paymentForm">
+    <div class="payment-dialog-header"><h2 id="paymentTitle" class="h5 fw-bold mb-1">Pago de solicitud</h2><p id="paymentDescription" class="small text-secondary mb-0"></p></div>
+    <div class="payment-dialog-body">
+      <div id="dialogError" class="alert alert-danger d-none" role="alert"></div>
+      <p id="cardReport" class="small fw-semibold mb-1"></p><p id="reportDate" class="small text-secondary mb-3"></p>
+      <div class="mb-3"><label id="amountLabel" class="form-label fw-semibold" for="paymentAmount">Monto acordado</label><div class="input-group"><span class="input-group-text">S/</span><input id="paymentAmount" class="form-control" type="number" min="0.01" max="9999999999.99" step="0.01" required></div></div>
+      <div id="verificationFields" class="d-none">
+        <div class="mb-3"><label for="paymentMethod" class="form-label fw-semibold">Método de pago</label><select id="paymentMethod" class="form-select"><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TRANSFERENCIA">Transferencia bancaria</option><option value="TARJETA_CREDITO">Tarjeta de crédito</option><option value="TARJETA_DEBITO">Tarjeta de débito</option><option value="EFECTIVO">Efectivo</option><option value="OTRO">Otro</option></select></div>
+        <div class="mb-3"><label for="paymentReference" class="form-label fw-semibold">Código o referencia del pago</label><input id="paymentReference" class="form-control" maxlength="100" placeholder="Número de operación o referencia" required></div>
+        <div class="form-check"><input id="paymentVerified" class="form-check-input" type="checkbox" required><label class="form-check-label small" for="paymentVerified">Confirmé el abono recibido en la cuenta o terminal oficial, no solo con una captura.</label></div>
+      </div>
+    </div>
+    <div class="payment-dialog-footer"><button id="cancelPayment" class="btn btn-outline-secondary" type="button">Cancelar</button><button id="savePayment" class="btn btn-primary" type="submit">Guardar</button></div>
+  </form>
+</dialog>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), api = '/api/solicitudes-reserva';
+  let paymentRequest = null, paymentMode = null;
+  const notify = (message, type = 'danger') => { $('notice').textContent = message; $('notice').className = `alert alert-${type}`; };
+  const money = value => `S/ ${Number(value || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const dateTime = value => value ? new Date(value).toLocaleString('es-PE', { dateStyle: 'full', timeStyle: 'medium' }) : '—';
+  async function json(url, options) { const response = await fetch(url, options); const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.error || body.message || `Error ${response.status}`); return body; }
+  function cell(row, value, className = '') { const node = document.createElement('td'); node.textContent = value == null ? '—' : String(value); if (className) node.className = className; row.appendChild(node); return node; }
+  function statusBadge(status) {
+    const styles = { PENDIENTE: 'text-bg-warning', PENDIENTE_PAGO: 'text-bg-info', PAGO_REPORTADO: 'text-bg-warning', PAGADA: 'text-bg-success', REGISTRADA: 'text-bg-primary', RECHAZADA: 'text-bg-secondary', VENCIDA: 'text-bg-secondary' };
+    const labels = { PENDIENTE_PAGO: 'PENDIENTE DEL CLIENTE', PAGO_REPORTADO: 'PAGO INFORMADO · VERIFICAR', PAGADA: 'PAGO VERIFICADO', REGISTRADA: 'PEDIDO REGISTRADO', VENCIDA: 'RESERVA VENCIDA' };
+    const badge = document.createElement('span'); badge.className = `badge ${styles[status] || 'text-bg-secondary'}`; badge.textContent = labels[status] || status; return badge;
+  }
+  function whatsappLink(request) {
+    let number = String(request.telefono || '').replace(/\D/g, '');
+    if (number.length === 9 && number.startsWith('9')) number = `51${number}`;
+    if (number.length < 10) return null;
+    const phoneName = `${request.marca ? `${request.marca} ` : ''}${request.modelo}`;
+    const amount = request.montoEsperado ? ` El monto acordado es ${money(request.montoEsperado)}.` : '';
+    const paymentText = request.estado === 'PENDIENTE_PAGO' ? `${amount} Tu reserva está vigente hasta ${request.fechaExpiracion ? dateTime(request.fechaExpiracion) : 'dentro de cinco horas'}. Informa el pago desde la página para que la tienda lo verifique.` : request.estado === 'PAGO_REPORTADO' ? ' Recibimos tu aviso de pago. La tienda está verificando el abono.' : ' Queremos confirmar disponibilidad y coordinar contigo.';
+    const message = `Hola ${request.nombreCliente}, te contactamos de la tienda por tu solicitud ${request.codigoSolicitud} del ${phoneName} (${request.cantidad} unidad(es)).${paymentText}`;
+    const link = document.createElement('a'); link.className = 'btn btn-success btn-sm me-1 mb-1'; link.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'WhatsApp'; link.setAttribute('aria-label', `Abrir WhatsApp para ${request.nombreCliente}`); return link;
+  }
+  function openPaymentDialog(request, mode) {
+    paymentRequest = request; paymentMode = mode;
+    const verifying = mode === 'verify';
+    $('paymentTitle').textContent = verifying ? 'Verificar pago informado' : 'Solicitar pago al cliente';
+    $('paymentDescription').textContent = `${request.codigoSolicitud} · ${request.nombreCliente} · ${request.modelo}`;
+    $('amountLabel').textContent = verifying ? 'Monto recibido' : 'Monto acordado con el cliente';
+    $('paymentAmount').value = Number(verifying ? request.montoEsperado : request.montoEsperado || request.montoEstimado || 0).toFixed(2);
+    $('verificationFields').classList.toggle('d-none', !verifying);
+    $('paymentReference').required = verifying; $('paymentVerified').required = verifying;
+    $('paymentMethod').value = request.metodoPago || 'YAPE'; $('paymentReference').value = request.referenciaPago || '';
+    $('paymentMethod').disabled = verifying; $('paymentReference').readOnly = verifying;
+    $('paymentAmount').readOnly = verifying;
+    $('paymentVerified').checked = false;
+    $('cardReport').textContent = request.tarjetaUltimos4 ? `Tarjeta reportada: •••• ${request.tarjetaUltimos4}` : '';
+    $('reportDate').textContent = request.fechaPagoReportado ? `Cliente informó el pago: ${new Date(request.fechaPagoReportado).toLocaleString('es-PE', { dateStyle: 'full', timeStyle: 'medium' })}` : '';
+    $('savePayment').textContent = verifying ? 'Confirmar pago verificado' : 'Guardar monto acordado';
+    $('dialogError').classList.add('d-none'); $('dialogError').textContent = '';
+    $('paymentDialog').showModal(); $('paymentAmount').focus();
+  }
+  function contactCell(request) {
+    const td = document.createElement('td'), phone = document.createElement('a'); phone.href = `tel:${encodeURIComponent(request.telefono)}`; phone.textContent = request.telefono; td.appendChild(phone);
+    if (request.email) { const email = document.createElement('a'); email.className = 'd-block small'; email.href = `mailto:${encodeURIComponent(request.email)}`; email.textContent = request.email; td.appendChild(email); }
+    return td;
+  }
+  function actionCell(request) {
+    const td = document.createElement('td');
+    if (request.estado === 'PENDIENTE' || request.estado === 'PENDIENTE_PAGO' || request.estado === 'PAGO_REPORTADO') {
+      const call = document.createElement('a'); call.className = 'btn btn-outline-primary btn-sm me-1 mb-1'; call.href = `tel:${encodeURIComponent(request.telefono)}`; call.textContent = 'Llamar';
+      const whatsApp = whatsappLink(request); if (whatsApp) td.appendChild(whatsApp); td.appendChild(call);
+      if (request.estado === 'PAGO_REPORTADO') { const payment = document.createElement('button'); payment.type = 'button'; payment.className = 'btn btn-primary btn-sm me-1 mb-1'; payment.textContent = 'Verificar pago'; payment.addEventListener('click', () => openPaymentDialog(request, 'verify')); td.appendChild(payment); }
+      else if (request.estado === 'PENDIENTE') { const payment = document.createElement('button'); payment.type = 'button'; payment.className = 'btn btn-primary btn-sm me-1 mb-1'; payment.textContent = 'Acordar pago'; payment.addEventListener('click', () => openPaymentDialog(request, 'request')); td.appendChild(payment); }
+      else { const waiting = document.createElement('span'); waiting.className = 'small text-secondary me-2'; waiting.textContent = 'Esperando aviso del cliente'; td.appendChild(waiting); }
+      const reject = document.createElement('button'); reject.type = 'button'; reject.className = 'btn btn-outline-danger btn-sm mb-1'; reject.textContent = 'Rechazar'; reject.addEventListener('click', () => updateStatus(request, 'RECHAZADA')); td.appendChild(reject);
+    } else if (request.estado === 'PAGADA') {
+      td.textContent = 'Pago confirmado · stock descontado';
+    } else td.textContent = request.estado === 'REGISTRADA' ? 'Completada' : 'Atendida';
+    return td;
+  }
+  async function updateStatus(request, status) {
+    if (status === 'REGISTRADA' && !confirm(`Confirma que el pago de ${request.codigoSolicitud} está verificado y que ya creaste el pedido en el sistema.`)) return;
+    if (status === 'RECHAZADA' && !confirm(`¿Marcar la solicitud ${request.codigoSolicitud} como rechazada?`)) return;
+    try { await json(`${api}/${request.idSolicitud}/estado?estado=${status}`, { method: 'PATCH' }); notify(`Solicitud ${request.codigoSolicitud} actualizada.`, 'success'); await load(); }
+    catch (error) { notify(error.message); }
+  }
+  async function savePayment(event) {
+    event.preventDefault(); if (!$('paymentForm').reportValidity()) return;
+    const button = $('savePayment'); button.disabled = true;
+    const path = paymentMode === 'verify' ? 'confirmar-pago' : 'solicitar-pago';
+    const payload = paymentMode === 'verify'
+      ? { metodoPago: $('paymentMethod').value, montoPagado: Number($('paymentAmount').value), referenciaPago: $('paymentReference').value.trim(), pagoVerificado: $('paymentVerified').checked }
+      : { montoEsperado: Number($('paymentAmount').value) };
+    try {
+      await json(`${api}/${paymentRequest.idSolicitud}/${path}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      $('paymentDialog').close(); $('paymentForm').reset(); notify(paymentMode === 'verify' ? 'Pago verificado. Ahora puedes registrar el pedido.' : 'Monto guardado. Contacta al cliente por WhatsApp para compartirle las instrucciones de pago.', 'success'); await load();
+    } catch (error) { $('dialogError').textContent = error.message; $('dialogError').classList.remove('d-none'); }
+    finally { button.disabled = false; }
+  }
+  async function load() {
+    const body = $('requests'); body.replaceChildren();
+    try {
+      const requests = await json(api); $('count').textContent = `${requests.length} ${requests.length === 1 ? 'solicitud' : 'solicitudes'}`;
+      if (!requests.length) { const row = document.createElement('tr'); const td = cell(row, 'Aún no recibimos solicitudes de reserva.', 'text-center text-secondary py-4'); td.colSpan = 10; body.appendChild(row); return; }
+      requests.forEach(request => {
+        const row = document.createElement('tr');
+        const fecha = document.createElement('td'); fecha.textContent = dateTime(request.fechaSolicitud); if (request.fechaExpiracion && ['PENDIENTE', 'PENDIENTE_PAGO', 'PAGO_REPORTADO'].includes(request.estado)) { const expiry = document.createElement('small'); expiry.className = 'd-block text-secondary'; expiry.textContent = `Vence: ${dateTime(request.fechaExpiracion)}`; fecha.appendChild(expiry); } row.appendChild(fecha); cell(row, request.codigoSolicitud); cell(row, request.nombreCliente); row.appendChild(contactCell(request));
+        cell(row, `${request.marca ? `${request.marca} ` : ''}${request.modelo}`); cell(row, request.cantidad);
+        const amount = request.montoPagado ?? request.montoEsperado ?? request.montoEstimado; cell(row, amount == null ? '—' : money(amount));
+        const payment = document.createElement('td'); payment.textContent = request.metodoPago ? `${request.metodoPago}${request.tarjetaUltimos4 ? ` · •••• ${request.tarjetaUltimos4}` : ''}${request.referenciaPago ? ` · Ref. ${request.referenciaPago}` : ''}` : request.estado === 'PENDIENTE_PAGO' ? 'Esperando al cliente' : '—';
+        if (request.fechaPagoReportado) { const reported = document.createElement('small'); reported.className = 'd-block text-secondary'; reported.textContent = `Cliente informó: ${dateTime(request.fechaPagoReportado)}`; payment.appendChild(reported); }
+        if (request.pagoVerificadoPor) { const verified = document.createElement('small'); verified.className = 'd-block text-secondary'; verified.textContent = `Verificó ${request.pagoVerificadoPor} · ${dateTime(request.fechaPagoVerificada)}`; payment.appendChild(verified); }
+        row.appendChild(payment); const status = document.createElement('td'); status.appendChild(statusBadge(request.estado)); row.appendChild(status); row.appendChild(actionCell(request)); body.appendChild(row);
+      });
+    } catch (error) { const row = document.createElement('tr'), td = cell(row, error.message, 'text-center text-danger py-4'); td.colSpan = 10; body.appendChild(row); }
+  }
+  $('paymentForm').addEventListener('submit', savePayment); $('cancelPayment').addEventListener('click', () => $('paymentDialog').close()); $('refresh').addEventListener('click', load); load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usuarios | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+</head>
+<body class="bg-body-tertiary">
+  <header class="navbar bg-white border-bottom px-3">
+    <a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Sistema de ventas</a>
+    <nav class="d-flex gap-3"><a href="/ventas/configuracion/index.html">Configuración</a><a href="/ventas/reportes/index.html">Reportes</a></nav>
+  </header>
+  <main class="container-fluid p-3 p-lg-4">
+    <div class="mb-4">
+      <h1 class="h3 mb-1">Usuarios y accesos</h1>
+      <p class="text-secondary mb-0">Vincula cada cuenta a una persona. No es necesario crearle un cliente.</p>
+    </div>
+    <div id="notice" class="alert d-none" role="status" aria-live="polite"></div>
+
+    <section class="card mb-4">
+      <div class="card-header"><h2 class="h5 card-title fw-bold mb-0" id="formTitle">Crear usuario</h2></div>
+      <form id="userForm">
+        <div class="card-body">
+          <input type="hidden" id="userId">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="personaChoice">Persona asociada</label>
+              <select class="form-select" id="personaChoice" required>
+                <option value="">Selecciona una persona o registra una nueva</option>
+              </select>
+              <div class="form-text">Si la persona ya existe como cliente o trabajador, selecciónala aquí para reutilizar sus datos.</div>
+            </div>
+
+            <div class="col-12" id="newPersonPanel" hidden>
+              <div class="border rounded p-3 bg-body-tertiary">
+                <h3 class="h6 fw-bold">Datos personales</h3>
+                <p class="small text-secondary">Se guardarán en Persona y quedarán vinculados a esta cuenta.</p>
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label" for="personName">Nombres</label><input class="form-control" id="personName" minlength="2" maxlength="100" pattern="[\p{L}\p{M}][\p{L}\p{M} .'-]{0,99}" title="Usa letras, espacios, apóstrofos o guiones; no se permiten números." autocomplete="given-name"></div>
+                  <div class="col-md-6"><label class="form-label" for="personSurname">Apellidos</label><input class="form-control" id="personSurname" minlength="2" maxlength="100" pattern="[\p{L}\p{M}][\p{L}\p{M} .'-]{0,99}" title="Usa letras, espacios, apóstrofos o guiones; no se permiten números." autocomplete="family-name"></div>
+                  <div class="col-md-4"><label class="form-label" for="personDocumentType">Tipo de documento</label><select class="form-select" id="personDocumentType"><option value="">Selecciona el tipo</option></select></div>
+                  <div class="col-md-4"><label class="form-label" for="personDocument">Número de documento</label><input class="form-control" id="personDocument" maxlength="20" autocomplete="off"></div>
+                  <div class="col-md-4"><label class="form-label" for="personPhone">Teléfono <span class="text-secondary">(opcional)</span></label><input class="form-control" id="personPhone" type="tel" inputmode="numeric" maxlength="15" pattern="(?:[0-9]{7,15})?" title="Ingresa solo números, entre 7 y 15 dígitos." autocomplete="tel"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4"><label class="form-label" for="username">Nombre de usuario</label><input class="form-control" id="username" minlength="3" maxlength="50" autocomplete="username" required></div>
+            <div class="col-md-4"><label class="form-label" for="email">Correo de la cuenta</label><input class="form-control" id="email" type="email" maxlength="100" autocomplete="email" required></div>
+            <div class="col-md-4" id="passwordWrap"><label class="form-label" for="password">Contraseña</label><input class="form-control" id="password" type="password" minlength="6" maxlength="100" autocomplete="new-password" required><div class="form-text">Mínimo 6 caracteres.</div></div>
+            <div class="col-md-4"><label class="form-label" for="role">Rol de acceso</label><select class="form-select" id="role"><option value="VENDEDOR">Vendedor</option><option value="ALMACEN">Almacén</option><option value="TECNICO">Técnico</option><option value="ADMIN">Administrador</option></select></div>
+          </div>
+          <div class="form-text mt-3">El rol define los permisos de acceso al sistema; los datos personales pertenecen a Persona.</div>
+        </div>
+        <div class="card-footer d-flex justify-content-end gap-2">
+          <button class="btn btn-light" id="cancelEdit" type="button" hidden>Cancelar edición</button>
+          <button class="btn btn-primary" type="submit"><i class="bi bi-person-plus me-1"></i>Guardar usuario</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 card-title fw-bold mb-0">Cuentas registradas</h2>
+        <button class="btn btn-outline-secondary btn-sm" id="refresh" type="button"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Persona</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="users"><tr><td colspan="6" class="text-center text-secondary py-4">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const api = '/api/usuarios';
+    let personas = [];
+    let usuarios = [];
+    let tiposDocumento = [];
+
+    function showNotice(message, type = 'danger') {
+      const notice = $('notice');
+      notice.textContent = message;
+      notice.className = `alert alert-${type}`;
+    }
+
+    async function call(url, options) {
+      const response = await fetch(url, options);
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(body.error || body.mensaje || `Error HTTP ${response.status}: no se pudo completar la operación.`);
+      }
+      return body;
+    }
+
+    function cargarOpcionesPersona(personaSeleccionada = '') {
+      const select = $('personaChoice');
+      const options = [new Option('Selecciona una persona o registra una nueva', '')];
+      const personaOcupada = persona => usuarios.some(usuario =>
+        String(usuario.persona?.idPersona) === String(persona.idPersona) &&
+        String(persona.idPersona) !== String(personaSeleccionada)
+      );
+      personas.filter(persona => !personaOcupada(persona)).forEach(persona => {
+        const label = `${persona.nombre || ''} ${persona.apellido || ''} · ${persona.documentos || 'Sin documento'}`.trim();
+        options.push(new Option(label, String(persona.idPersona)));
+      });
+      options.push(new Option('＋ Registrar una nueva persona', '__new__'));
+      select.replaceChildren(...options);
+      select.value = personaSeleccionada ? String(personaSeleccionada) : '';
+      actualizarModoPersona();
+    }
+
+    function actualizarModoPersona() {
+      const nueva = $('personaChoice').value === '__new__';
+      $('newPersonPanel').hidden = !nueva;
+      ['personName', 'personSurname', 'personDocumentType', 'personDocument'].forEach(id => {
+        $(id).required = nueva;
+      });
+      if (!nueva) {
+        $('personName').value = '';
+        $('personSurname').value = '';
+        $('personDocumentType').value = '';
+        $('personDocument').value = '';
+        $('personPhone').value = '';
+      }
+    }
+
+    async function cargarCatalogos() {
+      const [personasData, documentosData] = await Promise.all([
+        call('/api/personas'),
+        call('/api/clientes/tipos-documento')
+      ]);
+      personas = Array.isArray(personasData) ? personasData : [];
+      tiposDocumento = Array.isArray(documentosData) ? documentosData : [];
+      $('personDocumentType').replaceChildren(
+        new Option('Selecciona el tipo', ''),
+        ...tiposDocumento.map(tipo => new Option(tipo.nombre, String(tipo.id)))
+      );
+      cargarOpcionesPersona();
+    }
+
+    function personaDeUsuario(usuario) {
+      if (!usuario.persona) return 'Sin persona vinculada';
+      return `${usuario.persona.nombre || ''} ${usuario.persona.apellido || ''}`.trim() || 'Persona vinculada';
+    }
+
+    async function cargarUsuarios() {
+      const body = $('users');
+      try {
+        const users = await call(api);
+        usuarios = Array.isArray(users) ? users : [];
+        cargarOpcionesPersona($('personaChoice').value);
+        body.replaceChildren();
+        if (!usuarios.length) {
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 6;
+          cell.className = 'text-center text-secondary py-4';
+          cell.textContent = 'No hay usuarios registrados.';
+          row.appendChild(cell);
+          body.appendChild(row);
+          return;
+        }
+
+        usuarios.forEach(user => {
+          const row = document.createElement('tr');
+          [personaDeUsuario(user), user.username, user.email, user.rol, user.activo ? 'Activo' : 'Inactivo'].forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value || '';
+            row.appendChild(cell);
+          });
+          const actions = document.createElement('td');
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.className = 'btn btn-outline-primary btn-sm me-2';
+          edit.textContent = 'Editar';
+          edit.addEventListener('click', () => editarUsuario(user));
+          actions.appendChild(edit);
+
+          if (user.activo) {
+            const disable = document.createElement('button');
+            disable.type = 'button';
+            disable.className = 'btn btn-outline-danger btn-sm';
+            disable.textContent = 'Desactivar';
+            disable.addEventListener('click', async () => {
+              if (!confirm(`¿Desactivar a ${user.username}?`)) return;
+              try {
+                const response = await fetch(`${api}/${user.idUsuario}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error(`Error HTTP ${response.status}: no se pudo desactivar el usuario.`);
+                await cargarUsuarios();
+              } catch (error) { showNotice(error.message); }
+            });
+            actions.appendChild(disable);
+          }
+          row.appendChild(actions);
+          body.appendChild(row);
+        });
+      } catch (error) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.className = 'text-center text-danger py-4';
+        cell.textContent = error.message;
+        row.appendChild(cell);
+        body.replaceChildren(row);
+      }
+    }
+
+    function editarUsuario(user) {
+      $('userId').value = user.idUsuario;
+      $('username').value = user.username || '';
+      $('email').value = user.email || '';
+      $('role').value = user.rol || 'VENDEDOR';
+      $('password').value = '';
+      $('password').required = false;
+      $('passwordWrap').hidden = true;
+      $('personaChoice').required = false;
+      cargarOpcionesPersona(user.persona?.idPersona || '');
+      $('formTitle').textContent = `Editar ${user.username}`;
+      $('cancelEdit').hidden = false;
+      $('notice').className = 'alert d-none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function reset() {
+      $('userForm').reset();
+      $('userId').value = '';
+      $('password').required = true;
+      $('passwordWrap').hidden = false;
+      $('personaChoice').required = true;
+      $('formTitle').textContent = 'Crear usuario';
+      $('cancelEdit').hidden = true;
+      cargarOpcionesPersona();
+      $('notice').className = 'alert d-none';
+    }
+
+    function obtenerDatosPersona() {
+      const choice = $('personaChoice').value;
+      if (choice === '__new__') {
+        return {
+          idtipoDocumento: Number($('personDocumentType').value),
+          nombre: $('personName').value.trim(),
+          apellido: $('personSurname').value.trim(),
+          documentos: $('personDocument').value.trim(),
+          telefono: $('personPhone').value.trim() || null,
+          email: $('email').value.trim()
+        };
+      }
+      if (choice) return { idPersona: Number(choice) };
+      return null;
+    }
+
+    $('personaChoice').addEventListener('change', () => {
+      actualizarModoPersona();
+      const persona = personas.find(item => String(item.idPersona) === $('personaChoice').value);
+      if (persona?.email && !$('email').value.trim() && !$('userId').value) $('email').value = persona.email;
+    });
+    $('cancelEdit').addEventListener('click', reset);
+    $('refresh').addEventListener('click', cargarUsuarios);
+
+    $('userForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const id = $('userId').value;
+      const data = {
+        username: $('username').value.trim(),
+        email: $('email').value.trim(),
+        rol: $('role').value,
+        activo: true
+      };
+      if (!id) data.password = $('password').value;
+      const persona = obtenerDatosPersona();
+      if (persona) data.persona = persona;
+
+      try {
+        await call(id ? `${api}/${id}` : api, {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        reset();
+        showNotice('Usuario guardado y vinculado correctamente con Persona.', 'success');
+        await cargarUsuarios();
+      } catch (error) { showNotice(error.message); }
+    });
+
+    $('personaChoice').required = true;
+    cargarCatalogos()
+      .then(cargarUsuarios)
+      .catch(error => {
+        showNotice(`No se pudieron cargar las personas o los tipos de documento: ${error.message}`);
+        cargarUsuarios();
+      });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedidos | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css"><script src="/ventas/auth.js"></script>
+</head>
+<body class="bg-body-tertiary">
+<header class="navbar bg-white border-bottom px-3"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Sistema de ventas</a><nav class="d-flex flex-wrap gap-3"><a href="/ventas/ventas/index.html">Ventas</a><a href="/ventas/celulares/index.html">Celulares</a><a href="/ventas/inventario/index.html">Inventario</a></nav></header>
+<main class="container-fluid p-3 p-lg-4">
+  <div class="mb-4"><h1 class="h3 mb-1">Pedidos</h1><p class="text-secondary mb-0">Registra pedidos de celulares y actualiza su estado de entrega.</p></div>
+  <div id="notice" class="alert d-none" role="status"></div>
+  <section class="card mb-4"><div class="card-header"><h2 class="h5 card-title fw-bold mb-0">Nuevo pedido</h2></div>
+    <form id="orderForm"><div class="card-body">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label" for="customer">Cliente</label><select class="form-select" id="customer" required></select></div>
+        <div class="col-md-3"><label class="form-label" for="payment">Método de pago</label><select class="form-select" id="payment"><option value="EFECTIVO">Efectivo</option><option value="TARJETA_CREDITO">Tarjeta de crédito</option><option value="TARJETA_DEBITO">Tarjeta de débito</option><option value="TRANSFERENCIA">Transferencia</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="OTRO">Otro</option></select></div>
+        <div class="col-md-3"><label class="form-label" for="phone">Teléfono de contacto</label><input class="form-control" id="phone" type="tel" inputmode="numeric" maxlength="15" pattern="(?:[0-9]{7,15})?" title="Ingresa solo números, entre 7 y 15 dígitos."></div>
+        <div class="col-md-8"><label class="form-label" for="address">Dirección de entrega</label><input class="form-control" id="address" maxlength="1000"></div>
+        <div class="col-md-4"><label class="form-label" for="reference">Referencia</label><input class="form-control" id="reference" maxlength="200"></div>
+        <div class="col-12"><label class="form-label" for="notes">Notas</label><textarea class="form-control" id="notes" rows="2"></textarea></div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2"><h3 class="h6 fw-bold mb-0">Celulares</h3><button class="btn btn-outline-primary btn-sm" id="addLine" type="button"><i class="bi bi-plus-lg me-1"></i>Agregar celular</button></div>
+      <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Celular</th><th>Disponible</th><th style="width:125px">Cantidad</th><th style="width:150px">Descuento</th><th class="text-end" style="width:150px">Importe</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
+      <div class="row justify-content-end"><div class="col-md-5 col-lg-4"><div class="d-flex justify-content-between py-1"><span>Subtotal después de descuentos</span><span id="subtotal">S/ 0.00</span></div><div class="d-flex justify-content-between py-1"><span>Descuentos</span><span id="discounts">S/ 0.00</span></div><div class="d-flex justify-content-between py-1"><span>IGV (18%)</span><span id="tax">S/ 0.00</span></div><div class="d-flex justify-content-between border-top mt-2 pt-2 fs-5 fw-bold"><span>Total</span><span id="total">S/ 0.00</span></div></div></div>
+    </div><div class="card-footer text-end"><button class="btn btn-primary" id="saveOrder" type="submit">Crear pedido y reservar stock</button></div></form>
+  </section>
+  <section class="card"><div class="card-header d-flex justify-content-between align-items-center"><h2 class="h5 card-title fw-bold mb-0">Pedidos registrados</h2><button class="btn btn-outline-secondary btn-sm" id="refresh" type="button">Actualizar</button></div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Fecha</th><th>Número</th><th>Cliente</th><th>Productos</th><th class="text-end">Total</th><th>Estado</th><th>Actualizar estado</th></tr></thead><tbody id="orders"><tr><td colspan="7" class="text-center text-secondary py-4">Cargando…</td></tr></tbody></table></div></section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), api = '/api/pedidos';
+  let customers = [], phones = [];
+  const notify = (text, type = 'danger') => { $('notice').textContent = text; $('notice').className = `alert alert-${type}`; };
+  const money = value => `S/ ${Number(value || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  async function json(url, options) { const response = await fetch(url, options); const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.error || body.message || `Error ${response.status}`); return body; }
+  function addLine() {
+    const row = document.createElement('tr');
+    row.innerHTML = '<td><select class="form-select" data-phone required></select></td><td data-stock class="text-secondary">—</td><td><input class="form-control" data-quantity type="number" min="1" step="1" value="1" required></td><td><input class="form-control" data-discount type="number" min="0" step="0.01" value="0"></td><td data-amount class="text-end">S/ 0.00</td><td><button class="btn btn-outline-danger btn-sm" type="button" aria-label="Quitar celular"><i class="bi bi-trash"></i></button></td>';
+    const select = row.querySelector('[data-phone]'); select.add(new Option('Selecciona un celular', ''));
+    phones.forEach(phone => select.add(new Option(`${phone.modelo} · ${phone.codigo} · ${money(phone.precioVenta)}`, phone.idCelular)));
+    select.addEventListener('change', () => { const phone = phones.find(item => String(item.idCelular) === select.value); row.querySelector('[data-stock]').textContent = phone ? phone.stock : '—'; row.querySelector('[data-quantity]').max = phone?.stock ?? ''; updateTotals(); });
+    row.querySelectorAll('input').forEach(input => input.addEventListener('input', updateTotals));
+    row.querySelector('button').addEventListener('click', () => { if ($('items').rows.length > 1) row.remove(); updateTotals(); });
+    $('items').appendChild(row); updateTotals();
+  }
+  function updateTotals() {
+    let net = 0, discount = 0;
+    [...$('items').rows].forEach(row => {
+      const phone = phones.find(item => String(item.idCelular) === row.querySelector('[data-phone]').value);
+      const qty = Number(row.querySelector('[data-quantity]').value || 0), off = Number(row.querySelector('[data-discount]').value || 0);
+      const line = phone ? Math.max(0, Number(phone.precioVenta) * qty - off) : 0;
+      net += line; discount += off; row.querySelector('[data-amount]').textContent = money(line);
+    });
+    const tax = Math.round(net * 18) / 100; $('subtotal').textContent = money(net); $('discounts').textContent = money(discount); $('tax').textContent = money(tax); $('total').textContent = money(net + tax);
+  }
+  async function loadOrders() {
+    const body = $('orders');
+    try {
+      const orders = await json(api); body.replaceChildren();
+      if (!orders.length) { body.innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-4">Todavía no hay pedidos registrados.</td></tr>'; return; }
+      orders.sort((a, b) => new Date(b.fechaPedido) - new Date(a.fechaPedido)).forEach(order => {
+        const row = document.createElement('tr'), customer = customers.find(item => item.idCliente === order.idCliente);
+        [new Date(order.fechaPedido).toLocaleString('es-PE'), order.numeroPedido, customer?.nombreCompleto || `Cliente #${order.idCliente ?? '—'}`, (order.detalles || []).map(detail => `${detail.celular?.modelo || 'Celular'} × ${detail.cantidad}`).join(', '), money(order.total), order.estado].forEach((value, index) => { const td = document.createElement('td'); td.textContent = value; if (index === 4) td.className = 'text-end'; if (index === 5) { const badge = document.createElement('span'); badge.className = `badge ${order.estado === 'CANCELADO' ? 'text-bg-secondary' : order.estado === 'ENTREGADO' ? 'text-bg-success' : 'text-bg-primary'}`; badge.textContent = value; td.replaceChildren(badge); } row.appendChild(td); });
+        const actions = document.createElement('td'), choices = { PENDIENTE: ['CONFIRMADO', 'CANCELADO'], CONFIRMADO: ['PROCESANDO', 'CANCELADO'], PROCESANDO: ['ENVIADO', 'CANCELADO'], ENVIADO: ['ENTREGADO'], ENTREGADO: ['DEVUELTO'] }[order.estado] || [];
+        if (choices.length) { const select = document.createElement('select'); select.className = 'form-select form-select-sm'; choices.forEach(value => select.add(new Option(value, value))); const button = document.createElement('button'); button.type = 'button'; button.className = 'btn btn-outline-primary btn-sm mt-1'; button.textContent = 'Aplicar'; button.addEventListener('click', async () => { try { if (select.value === 'CANCELADO') { if (!confirm(`¿Cancelar el pedido ${order.numeroPedido}?`)) return; await json(`${api}/${order.idPedido}/cancelar`, { method: 'POST' }); } else await json(`${api}/${order.idPedido}/estado?estado=${select.value}`, { method: 'PATCH' }); await loadOrders(); notify('Estado del pedido actualizado.', 'success'); } catch (error) { notify(error.message); } }); actions.append(select, button); }
+        row.appendChild(actions); body.appendChild(row);
+      });
+    } catch (error) { const row = document.createElement('tr'), cell = document.createElement('td'); cell.colSpan = 7; cell.className = 'text-center text-danger py-4'; cell.textContent = error.message; row.appendChild(cell); body.replaceChildren(row); }
+  }
+  $('orderForm').addEventListener('submit', async event => {
+    event.preventDefault(); const button = $('saveOrder'); button.disabled = true;
+    const payload = { idCliente: Number($('customer').value), metodoPago: $('payment').value, direccionEnvio: $('address').value.trim(), referenciaEnvio: $('reference').value.trim(), telefonoContacto: $('phone').value.trim(), notas: $('notes').value.trim(), items: [...$('items').rows].map(row => ({ idCelular: Number(row.querySelector('[data-phone]').value), cantidad: Number(row.querySelector('[data-quantity]').value), descuento: Number(row.querySelector('[data-discount]').value || 0) })) };
+    try { const order = await json(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); notify(`Pedido ${order.numeroPedido} creado y stock reservado.`, 'success'); $('orderForm').reset(); phones = (await json('/api/celulares/activos')).filter(item => item.activo && Number(item.stock) > 0); $('items').replaceChildren(); addLine(); await loadOrders(); }
+    catch (error) { notify(error.message); } finally { button.disabled = false; }
+  });
+  $('addLine').addEventListener('click', addLine); $('refresh').addEventListener('click', loadOrders);
+  Promise.all([json('/api/clientes'), json('/api/celulares/activos')]).then(([clientList, phoneList]) => {
+    customers = clientList.filter(item => item.activo); phones = phoneList.filter(item => item.activo && Number(item.stock) > 0);
+    const customer = $('customer'); customer.replaceChildren(new Option('Selecciona un cliente', '')); customers.forEach(item => customer.add(new Option(item.nombreCompleto || `${item.nombres} ${item.apellidos}`, item.idCliente)));
+    if (!phones.length) notify('No hay celulares activos con stock disponible.');
+    addLine(); return loadOrders();
+  }).catch(error => notify(error.message));
+})();
+</script>
+</body>
+</html>

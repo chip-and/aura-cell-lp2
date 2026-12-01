@@ -1,0 +1,873 @@
+{
+  "info": {
+    "_postman_id": "7b0e6569-bd71-4814-9d2e-81900138a012",
+    "name": "Sistema de Ventas - Datos de mi base local",
+    "description": "Colección de solo lectura para consultar el API propio del Sistema de Ventas. No contiene contraseña ni token. Primero ejecuta Iniciar sesión y guardar token. Para mostrar datos en clase, deja baseUrl en localhost.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{token}}"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "http://localhost:8080",
+      "description": "API propio; usar localhost en la PC donde corre Docker."
+    },
+    {
+      "key": "username",
+      "type": "string",
+      "value": "admin2026"
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "type": "secret",
+      "value": ""
+    },
+    {
+      "key": "idVenta",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "key": "idTrabajador",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "key": "idRol",
+      "type": "string",
+      "value": ""
+    },
+    {
+      "key": "idCliente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idComprobante",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idPedido",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idPlanilla",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Autenticación",
+      "item": [
+        {
+          "name": "Iniciar sesión y guardar token",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Content-Type"
+              },
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "body": {
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "mode": "raw"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Escribe la contraseña en la variable password local. Al responder 200, el script guarda el token en la variable token de esta colección."
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "pm.test('Login correcto', function () { pm.response.to.have.status(200); });",
+                  "const response = pm.response.json();",
+                  "if (!response.token) { throw new Error('La respuesta no contiene token'); }",
+                  "pm.collectionVariables.set('token', response.token);"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Personas y acceso",
+      "item": [
+        {
+          "name": "Personas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/personas",
+            "description": "Consulta la tabla persona de la base del proyecto."
+          },
+          "response": []
+        },
+        {
+          "name": "Usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios",
+            "description": "Requiere rol ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Trabajadores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/trabajadores",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Roles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/roles",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Permisos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/permisos",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Áreas de personal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/catalogos-personal/areas",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Cargos de personal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/catalogos-personal/cargos",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Preferencias del usuario actual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/perfil/preferencias",
+            "description": "Consulta las preferencias del usuario autenticado."
+          },
+          "response": []
+        },
+        {
+          "name": "Tipos de documento para clientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/clientes/tipos-documento",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Catálogos e inventario",
+      "item": [
+        {
+          "name": "Categorías",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categorias",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Marcas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/marcas",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Celulares",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/celulares",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Productos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/productos",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Presentaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/presentaciones",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Unidades de medida",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/unidades-medida",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Tipos de documento",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tipo-documento",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Tipos de dirección",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tipo-direccion",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Tipos de entrega",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tipo-entrega",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Movimientos de inventario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/inventario/movimientos",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Vista de productos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/vista_productos",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Vista de productos para venta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/vw_productos_venta",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Clientes y operaciones",
+      "item": [
+        {
+          "name": "Clientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/clientes",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Direcciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/direcciones",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Proveedores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/proveedores",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Compras",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/compras",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Pedidos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Ventas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Detalles de ventas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/detalle-ventas",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Comprobantes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/comprobantes",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Notas de débito",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notas-debito",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Solicitudes de reserva",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitudes-reserva",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Caja",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/caja",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Estado actual de caja",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/caja/actual",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Comprobantes por cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/comprobantes/cliente/{{idCliente}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Pedidos por cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos/cliente/{{idCliente}}",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Administración",
+      "item": [
+        {
+          "name": "Configuración",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/configuracion",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Notificaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Auditoría",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auditoria",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Planillas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/planillas",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Celulares públicos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/publico/celulares",
+            "description": "Ruta pública de lectura."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Registros relacionados (usa IDs)",
+      "item": [
+        {
+          "name": "Detalles de una venta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas/{{idVenta}}/detalles",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Devoluciones de una venta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas/{{idVenta}}/devoluciones",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Detalles de devolución",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas/{{idVenta}}/devoluciones/detalles",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Historial salarial de trabajador",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/trabajadores/{{idTrabajador}}/historial-sueldos",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Permisos de un rol",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Accept"
+              }
+            ],
+            "url": "{{baseUrl}}/api/roles/{{idRol}}/permisos",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Notas de débito por comprobante",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notas-debito/comprobante/{{idComprobante}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Detalle de un pedido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos/{{idPedido}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Detalle de una planilla",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/planillas/{{idPlanilla}}",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi perfil | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css"><script src="/ventas/auth.js"></script>
+</head>
+<body class="profile-page bg-body-tertiary">
+<header class="navbar bg-white border-bottom px-3 app-profile-nav">
+  <a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Sistema de ventas</a>
+  <nav class="d-flex flex-wrap gap-3"><a href="/ventas/dashboard/index.html">Panel</a><a href="/ventas/configuracion/index.html">Configuración</a><a href="/ventas/usuarios/index.html">Usuarios</a></nav>
+</header>
+<main class="container-fluid p-3 p-lg-4 profile-main">
+  <div class="mb-4"><span class="profile-eyebrow">CUENTA Y PREFERENCIAS</span><h1 class="h3 mb-1">Mi perfil</h1><p class="text-secondary mb-0">Administra tu información, imagen, seguridad y avisos del sistema.</p></div>
+  <div id="profileNotice" class="alert d-none" role="status" aria-live="polite"></div>
+
+  <section class="card profile-hero mb-4">
+    <div class="profile-artwork-wrap"><div class="profile-artwork-placeholder" aria-hidden="true"><i class="bi bi-person-badge"></i><span>Perfil personal</span></div></div>
+    <div class="profile-hero-content">
+      <div class="profile-person-heading"><img id="profileAvatar" class="profile-avatar" src="/ventas/assets/avatar-placeholder.svg" alt="Foto de perfil"><div><span class="profile-eyebrow">BIENVENIDO DE NUEVO</span><h2 id="profileGreeting" class="h4 fw-bold mb-1">Mi perfil</h2><span id="profileRole" class="badge text-bg-primary">USUARIO</span></div></div>
+      <form id="profileForm" class="row g-3 mt-2">
+        <div class="col-md-6"><label class="form-label" for="displayName">Nombre para mostrar</label><input class="form-control" id="displayName" maxlength="120" required></div>
+        <div class="col-md-6"><label class="form-label" for="profileEmail">Correo electrónico</label><input class="form-control" id="profileEmail" type="email" maxlength="100" required></div>
+        <div class="col-md-6"><label class="form-label" for="profileUsername">Usuario de acceso</label><input class="form-control" id="profileUsername" readonly></div>
+        <div class="col-md-6"><label class="form-label" for="memberSince">Miembro desde</label><input class="form-control" id="memberSince" readonly></div>
+        <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Guardar perfil</button><a class="btn btn-outline-secondary" href="/ventas/dashboard/index.html">Volver al panel</a></div>
+      </form>
+      <form id="photoForm" class="profile-photo-control mt-4">
+        <div class="flex-grow-1"><label class="form-label fw-semibold" for="photoFile">Cambiar foto de perfil</label><input class="form-control" id="photoFile" type="file" accept="image/jpeg,image/png" required><div class="form-text">JPG o PNG, máximo 5 MB. La foto se guarda en el servidor y en tu perfil.</div></div>
+        <button class="btn btn-outline-primary align-self-end" id="savePhoto" type="submit"><i class="bi bi-camera me-1"></i>Guardar foto</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="row g-4 mb-4">
+    <div class="col-xl-7">
+      <section class="card h-100">
+        <div class="card-header"><h2 class="h5 card-title fw-bold mb-1">Preferencias y notificaciones</h2><p class="small text-secondary mb-0">Estas opciones se guardan en tu cuenta.</p></div>
+        <form id="preferencesForm"><div class="card-body">
+          <div class="mb-4"><label class="form-label fw-semibold" for="theme">Apariencia</label><select class="form-select" id="theme"><option value="system">Usar tema del dispositivo</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>
+          <div class="profile-setting"><div><div class="fw-semibold">Notificaciones del sistema</div><div class="small text-secondary">Mostrar avisos en la campana y en esta página.</div></div><div class="form-check form-switch"><input class="form-check-input" id="notifyEnabled" type="checkbox" role="switch"><label class="visually-hidden" for="notifyEnabled">Habilitar notificaciones</label></div></div>
+          <div class="profile-setting"><div><div class="fw-semibold">Ventas registradas</div><div class="small text-secondary">Avisarme cuando guarde una venta.</div></div><div class="form-check form-switch"><input class="form-check-input" id="notifySales" type="checkbox" role="switch"><label class="visually-hidden" for="notifySales">Notificar ventas</label></div></div>
+          <div class="profile-setting"><div><div class="fw-semibold">Stock bajo</div><div class="small text-secondary">Avisarme cuando un producto alcance su mínimo.</div></div><div class="form-check form-switch"><input class="form-check-input" id="notifyStock" type="checkbox" role="switch"><label class="visually-hidden" for="notifyStock">Notificar stock bajo</label></div></div>
+          <div class="profile-setting"><div><div class="fw-semibold">Sonido de aviso</div><div class="small text-secondary">Reproducir un tono cuando llegue una nueva notificación.</div></div><div class="form-check form-switch"><input class="form-check-input" id="notifySound" type="checkbox" role="switch"><label class="visually-hidden" for="notifySound">Activar sonido</label></div></div>
+        </div><div class="card-footer text-end"><button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Guardar preferencias</button></div></form>
+        <form id="whatsappForm" class="border-top"><div class="card-body">
+          <h3 class="h6 fw-bold mb-1">Avisos de reservas por WhatsApp</h3>
+          <p class="small text-secondary">Recibe en tu celular un aviso distinto cuando entre una solicitud de reserva. El cliente también recibirá el suyo si aceptó el contacto.</p>
+          <div id="whatsappIntegrationStatus" class="alert alert-info small" role="status" aria-live="polite">Consultando la configuración de WhatsApp…</div>
+          <div class="mb-3"><label class="form-label" for="whatsappPhone">Mi número de WhatsApp</label><input class="form-control" id="whatsappPhone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15" pattern="(?:[0-9]{7,15})?" placeholder="Ej. 51999123456" title="Ingresa solo números: entre 7 y 15 dígitos."><div class="form-text">Solo números. Escribe el código de país sin el signo +.</div></div>
+          <div class="form-check mb-2"><input class="form-check-input" id="whatsappEnabled" type="checkbox"><label class="form-check-label fw-semibold" for="whatsappEnabled">Quiero recibir avisos de reservas en este número.</label></div>
+          <div class="form-check"><input class="form-check-input" id="whatsappConsent" type="checkbox"><label class="form-check-label small" for="whatsappConsent">Autorizo que el sistema envíe avisos de trabajo a este número por WhatsApp.</label></div>
+        </div><div class="card-footer text-end"><button class="btn btn-outline-success" id="saveWhatsappSettings" type="submit"><i class="bi bi-whatsapp me-1"></i>Guardar avisos de WhatsApp</button></div></form>
+      </section>
+    </div>
+    <div class="col-xl-5">
+      <section class="card h-100">
+        <div class="card-header"><h2 class="h5 card-title fw-bold mb-1">Seguridad</h2><p class="small text-secondary mb-0">Actualiza tu contraseña de acceso.</p></div>
+        <form id="passwordForm"><div class="card-body">
+          <div class="mb-3"><label class="form-label" for="currentPassword">Contraseña actual</label><input class="form-control" id="currentPassword" type="password" autocomplete="current-password" required></div>
+          <div class="mb-3"><label class="form-label" for="newPassword">Nueva contraseña</label><input class="form-control" id="newPassword" type="password" minlength="8" autocomplete="new-password" required><div class="form-text">Usa al menos 8 caracteres.</div></div>
+          <div><label class="form-label" for="confirmPassword">Confirmar contraseña nueva</label><input class="form-control" id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+        </div><div class="card-footer text-end"><button class="btn btn-outline-primary" type="submit"><i class="bi bi-shield-lock me-1"></i>Cambiar contraseña</button></div></form>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><div><h2 class="h5 card-title fw-bold mb-1">Centro de notificaciones</h2><p class="small text-secondary mb-0">Avisos recientes de ventas y existencias.</p></div><button class="btn btn-outline-secondary btn-sm" id="markAllRead" type="button">Marcar todas como leídas</button></div>
+    <div class="list-group list-group-flush" id="notificationCenter"><div class="text-center text-secondary py-4">Cargando notificaciones…</div></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const profileFallback = '/ventas/assets/avatar-placeholder.svg';
+  const notify = (message, success = false) => { $('profileNotice').textContent = message; $('profileNotice').className = `alert alert-${success ? 'success' : 'danger'}`; };
+  async function request(url, options = {}) {
+    const response = await fetch(url, options);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || body.message || `No se pudo completar la operación (${response.status}).`);
+    return body;
+  }
+  function mostrarEstadoWhatsapp(cuenta) {
+    const node = $('whatsappIntegrationStatus');
+    if (!cuenta.envioActivo) {
+      node.className = 'alert alert-warning small';
+      node.textContent = 'WhatsApp no está configurado en el servidor. Tu autorización se puede guardar, pero no se enviarán mensajes hasta completar la integración.';
+    } else if (cuenta.habilitada) {
+      node.className = 'alert alert-success small';
+      node.textContent = 'Avisos de WhatsApp activos para esta cuenta.';
+    } else {
+      node.className = 'alert alert-secondary small';
+      node.textContent = 'Activa los avisos y confirma tu autorización para recibirlos en el celular.';
+    }
+  }
+  async function cargarPreferenciasWhatsapp() {
+    try {
+      const cuenta = await request('/api/whatsapp-notificaciones/mi-cuenta');
+      $('whatsappPhone').value = cuenta.telefono || '';
+      $('whatsappEnabled').checked = cuenta.habilitada === true;
+      $('whatsappConsent').checked = cuenta.habilitada === true;
+      $('whatsappPhone').required = cuenta.habilitada === true;
+      $('whatsappConsent').required = cuenta.habilitada === true;
+      mostrarEstadoWhatsapp(cuenta);
+    } catch (error) {
+      $('whatsappIntegrationStatus').className = 'alert alert-danger small';
+      $('whatsappIntegrationStatus').textContent = error.message;
+    }
+  }
+  function setProfile(profile) {
+    $('profileGreeting').textContent = profile.nombreCompleto || profile.username || 'Mi perfil';
+    $('profileRole').textContent = profile.rol || 'USUARIO';
+    $('profileAvatar').src = profile.fotoPerfil || profileFallback;
+    $('profileAvatar').onerror = () => { $('profileAvatar').onerror = null; $('profileAvatar').src = profileFallback; };
+    $('displayName').value = profile.nombreCompleto || profile.username || '';
+    $('profileEmail').value = profile.email || '';
+    $('profileUsername').value = profile.username || '';
+    $('memberSince').value = profile.fechaCreacion ? new Date(profile.fechaCreacion).toLocaleDateString('es-PE', { dateStyle: 'long' }) : '—';
+  }
+  async function loadNotifications() {
+    const list = $('notificationCenter');
+    try {
+      const inbox = await request('/api/notificaciones');
+      list.replaceChildren();
+      if (!inbox.items?.length) {
+        const empty = document.createElement('div'); empty.className = 'text-center text-secondary py-4';
+        empty.innerHTML = '<i class="bi bi-bell-slash fs-3 d-block mb-2"></i>Aún no tienes notificaciones.';
+        list.appendChild(empty); return;
+      }
+      inbox.items.forEach(item => {
+        const row = document.createElement('div'); row.className = `list-group-item profile-notification${item.leida ? '' : ' is-unread'}`;
+        const icon = document.createElement('span'); icon.className = `profile-notification-icon ${item.tipo === 'STOCK_BAJO' ? 'is-stock' : 'is-sale'}`; icon.innerHTML = item.tipo === 'STOCK_BAJO' ? '<i class="bi bi-exclamation-triangle"></i>' : '<i class="bi bi-receipt"></i>';
+        const content = document.createElement('div'); content.className = 'flex-grow-1';
+        const title = document.createElement('div'); title.className = 'fw-semibold'; title.textContent = item.titulo;
+        const message = document.createElement('div'); message.className = 'small text-secondary'; message.textContent = item.mensaje;
+        const date = document.createElement('div'); date.className = 'small text-secondary mt-1'; date.textContent = item.fechaCreacion ? new Date(item.fechaCreacion).toLocaleString('es-PE') : '';
+        content.append(title, message, date); row.append(icon, content);
+        if (!item.leida) { const read = document.createElement('button'); read.type = 'button'; read.className = 'btn btn-sm btn-outline-secondary'; read.textContent = 'Leída'; read.setAttribute('aria-label', `Marcar como leída: ${item.titulo}`); read.addEventListener('click', async () => { try { await request(`/api/notificaciones/${item.idNotificacion}/leida`, { method: 'PUT' }); await loadNotifications(); } catch (error) { notify(error.message); } }); row.appendChild(read); }
+        list.appendChild(row);
+      });
+    } catch (error) { list.replaceChildren(); const failed = document.createElement('div'); failed.className = 'text-center text-danger py-4'; failed.textContent = error.message; list.appendChild(failed); }
+  }
+  Promise.all([request('/api/perfil'), request('/api/perfil/preferencias')]).then(([profile, preferences]) => {
+    setProfile(profile); $('theme').value = preferences.tema || 'system';
+    $('notifyEnabled').checked = preferences.notificacionesHabilitadas !== false;
+    $('notifySales').checked = preferences.notificarVentas !== false;
+    $('notifyStock').checked = preferences.notificarStockBajo !== false;
+    $('notifySound').checked = preferences.sonidoNotificaciones === true;
+    document.documentElement.dataset.bsTheme = preferences.tema === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : preferences.tema;
+  }).catch(error => notify(error.message));
+  loadNotifications();
+  cargarPreferenciasWhatsapp();
+  $('profileForm').addEventListener('submit', async event => { event.preventDefault(); const button = event.submitter; button.disabled = true; try { const profile = await request('/api/perfil', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombreCompleto: $('displayName').value.trim(), email: $('profileEmail').value.trim() }) }); setProfile(profile); notify('Perfil actualizado correctamente.', true); } catch (error) { notify(error.message); } finally { button.disabled = false; } });
+  $('photoForm').addEventListener('submit', async event => { event.preventDefault(); const file = $('photoFile').files[0]; if (!file) return; const button = $('savePhoto'); button.disabled = true; const data = new FormData(); data.append('imagen', file); try { const profile = await request('/api/perfil/foto', { method: 'POST', body: data }); setProfile(profile); $('photoFile').value = ''; notify('Tu foto de perfil se guardó correctamente.', true); } catch (error) { notify(error.message); } finally { button.disabled = false; } });
+  $('photoFile').addEventListener('change', () => { const file = $('photoFile').files[0]; if (file) $('profileAvatar').src = URL.createObjectURL(file); });
+  $('preferencesForm').addEventListener('submit', async event => { event.preventDefault(); const button = event.submitter; button.disabled = true; try { const preferences = await request('/api/perfil/preferencias', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notificacionesHabilitadas: $('notifyEnabled').checked, notificarVentas: $('notifySales').checked, notificarStockBajo: $('notifyStock').checked, sonidoNotificaciones: $('notifySound').checked, tema: $('theme').value }) }); const theme = preferences.tema === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : preferences.tema; document.documentElement.dataset.bsTheme = theme; localStorage.setItem('ventas.theme', preferences.tema); notify('Preferencias guardadas.', true); } catch (error) { notify(error.message); } finally { button.disabled = false; } });
+  $('whatsappEnabled').addEventListener('change', () => {
+    const enabled = $('whatsappEnabled').checked;
+    $('whatsappPhone').required = enabled;
+    $('whatsappConsent').required = enabled;
+  });
+  $('whatsappForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!$('whatsappForm').reportValidity()) return;
+    const button = $('saveWhatsappSettings'); button.disabled = true;
+    const enabled = $('whatsappEnabled').checked;
+    try {
+      const cuenta = await request('/api/whatsapp-notificaciones/mi-cuenta', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telefono: $('whatsappPhone').value.trim(), habilitada: enabled, consentimientoConfirmado: enabled && $('whatsappConsent').checked })
+      });
+      mostrarEstadoWhatsapp(cuenta);
+      notify(cuenta.envioActivo ? (enabled ? 'Avisos de WhatsApp activados.' : 'Avisos de WhatsApp desactivados.') : 'La preferencia quedó guardada, pero WhatsApp aún no está configurado en el servidor.', true);
+    } catch (error) { notify(error.message); }
+    finally { button.disabled = false; }
+  });
+  $('passwordForm').addEventListener('submit', async event => { event.preventDefault(); if ($('newPassword').value !== $('confirmPassword').value) { notify('La confirmación no coincide con la nueva contraseña.'); return; } const button = event.submitter; button.disabled = true; try { await request('/api/perfil/contrasena', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contrasenaActual: $('currentPassword').value, contrasenaNueva: $('newPassword').value }) }); $('passwordForm').reset(); notify('Contraseña actualizada correctamente.', true); } catch (error) { notify(error.message); } finally { button.disabled = false; } });
+  $('markAllRead').addEventListener('click', async () => { try { await request('/api/notificaciones/leidas', { method: 'PUT' }); await loadNotifications(); } catch (error) { notify(error.message); } });
+})();
+</script>
+</body>
+</html>

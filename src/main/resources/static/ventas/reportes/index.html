@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reportes | Sistema de ventas</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"><link rel="stylesheet" href="/ventas/ui.css"><script src="/ventas/auth.js"></script></head>
+<body class="bg-body-tertiary"><header class="navbar bg-white border-bottom px-3"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Sistema de ventas</a><nav class="d-flex gap-3"><a href="/ventas/ventas/index.html">Ventas</a><a href="/ventas/compras/index.html">Compras</a><a href="/ventas/inventario/index.html">Inventario</a></nav></header>
+<main class="container-fluid p-3 p-lg-4"><div class="mb-4"><h1 class="h3 mb-1">Reportes</h1><p class="text-secondary mb-0">Descarga archivos Excel con los datos actuales del sistema.</p></div><div id="notice" class="alert d-none" role="status"></div>
+  <section class="card mb-4"><div class="card-header"><h2 class="h5 card-title fw-bold mb-0">Periodo de análisis</h2></div><div class="card-body"><div class="row g-3"><div class="col-sm-6 col-lg-3"><label class="form-label" for="startDate">Desde</label><input class="form-control" type="date" id="startDate" required></div><div class="col-sm-6 col-lg-3"><label class="form-label" for="endDate">Hasta</label><input class="form-control" type="date" id="endDate" required></div><div class="col-lg-6 d-flex align-items-end"><button class="btn btn-outline-secondary" id="today" type="button">Hoy</button><button class="btn btn-outline-secondary ms-2" id="month" type="button">Este mes</button></div></div></div></section>
+  <div class="row g-3">
+    <div class="col-md-6 col-xl-3"><article class="card h-100"><div class="card-body"><div class="auth-logo mb-3"><i class="bi bi-cash-stack"></i></div><h2 class="h5 fw-bold">Ventas y margen</h2><p class="text-secondary">Ventas netas tras devoluciones, IGV, costo de ventas y margen cuando existe costo histórico.</p><button class="btn btn-primary" data-report="ventas/excel" data-period="true">Descargar Excel</button></div></article></div>
+    <div class="col-md-6 col-xl-3"><article class="card h-100"><div class="card-body"><div class="auth-logo mb-3"><i class="bi bi-cart-check"></i></div><h2 class="h5 fw-bold">Compras</h2><p class="text-secondary">Compras registradas a proveedores y sus importes.</p><button class="btn btn-primary" data-report="compras/excel" data-period="true">Descargar Excel</button></div></article></div>
+    <div class="col-md-6 col-xl-3"><article class="card h-100"><div class="card-body"><div class="auth-logo mb-3"><i class="bi bi-box-seam"></i></div><h2 class="h5 fw-bold">Inventario</h2><p class="text-secondary">Existencias, costo y alertas de stock mínimo.</p><button class="btn btn-primary" data-report="stock/excel">Descargar Excel</button></div></article></div>
+    <div class="col-md-6 col-xl-3"><article class="card h-100"><div class="card-body"><div class="auth-logo mb-3"><i class="bi bi-people"></i></div><h2 class="h5 fw-bold">Clientes</h2><p class="text-secondary">Directorio de clientes y estado de registro.</p><button class="btn btn-primary" data-report="clientes/excel">Descargar Excel</button></div></article></div>
+  </div>
+</main>
+<script>
+(() => {
+  const today = new Date(); const dateValue = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  const start = document.getElementById('startDate'), end = document.getElementById('endDate'), notice = document.getElementById('notice');
+  start.value = dateValue(new Date(today.getFullYear(), today.getMonth(), 1)); end.value = dateValue(today);
+  const dates = () => { if (!start.value || !end.value || start.value > end.value) throw new Error('Selecciona un rango de fechas válido.'); return `inicio=${encodeURIComponent(`${start.value}T00:00:00`)}&fin=${encodeURIComponent(`${end.value}T23:59:59`)}`; };
+  document.getElementById('today').addEventListener('click', () => { start.value = dateValue(today); end.value = dateValue(today); });
+  document.getElementById('month').addEventListener('click', () => { start.value = dateValue(new Date(today.getFullYear(), today.getMonth(), 1)); end.value = dateValue(today); });
+  document.querySelectorAll('[data-report]').forEach(button => button.addEventListener('click', async () => {
+    try {
+      const query = button.dataset.period ? `?${dates()}` : '';
+      const response = await fetch(`/api/reportes/${button.dataset.report}${query}`);
+      if (!response.ok) throw new Error('No se pudo generar el archivo. Revisa el rango y vuelve a intentar.');
+      const blob = await response.blob(); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${button.dataset.report.split('/')[0]}_${dateValue(today)}.xlsx`; link.click(); URL.revokeObjectURL(link.href);
+      notice.textContent = 'Reporte descargado.'; notice.className = 'alert alert-success';
+    } catch (error) { notice.textContent = error.message; notice.className = 'alert alert-danger'; }
+  }));
+})();
+</script></body></html>

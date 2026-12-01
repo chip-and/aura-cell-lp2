@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>Sistema Integrado de Ventas | Ventas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <style>
+    .badge-estado {
+      font-size: .8rem;
+      font-weight: 600;
+      padding: .4em .65em;
+    }
+    .small-box-stat .value {
+      font-size: 1.9rem;
+      font-weight: 700;
+    }
+    .table-compact td, .table-compact th {
+      vertical-align: middle;
+    }
+    .history-status {
+      min-width: 6rem;
+    }
+  </style>
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-app-toggle="sidebar" href="#" role="button">
+            <i class="bi bi-list"></i>
+          </a>
+        </li>
+        <li class="nav-item d-none d-md-block">
+          <a href="/ventas/dashboard/index.html" class="nav-link">
+            <i class="bi bi-cart3 me-1"></i>
+            <strong>Sistema Integrado de Ventas</strong>
+          </a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+            <i class="bi bi-search"></i>
+          </a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link" data-bs-toggle="dropdown" href="#">
+            <i class="bi bi-bell-fill"></i>
+            <span class="navbar-badge badge text-bg-danger">0</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+            <span class="dropdown-item dropdown-header">Notificaciones</span>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item">No hay notificaciones.</a>
+          </div>
+        </li>
+
+        <li class="nav-item dropdown user-menu">
+          <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+            <img src="/dist/assets/img/user2-160x160.jpg" class="user-image rounded-circle shadow" alt="Usuario">
+            <span class="d-none d-md-inline">Administrador</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+            <li class="user-header text-bg-primary">
+              <img src="/dist/assets/img/user2-160x160.jpg" class="rounded-circle shadow" alt="Usuario">
+              <p>
+                Administrador
+                <small>Sistema Integrado de Ventas</small>
+              </p>
+            </li>
+            <li class="user-footer">
+              <a href="#" class="btn btn-outline-secondary">Mi Perfil</a>
+              <a href="#" class="btn btn-outline-danger float-end">Cerrar Sesión</a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/ventas/dashboard/index.html" class="brand-link">
+        <i class="bi bi-cart3 text-primary fs-4 ms-2 me-2"></i>
+        <span class="brand-text fw-light">Sistema de Ventas</span>
+      </a>
+    </div>
+
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column" role="navigation" data-accordion="false">
+          <li class="nav-item">
+            <a href="/ventas/dashboard/index.html" class="nav-link">
+              <i class="nav-icon bi bi-speedometer2"></i>
+              <p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/productos/index.html" class="nav-link">
+              <i class="nav-icon bi bi-box-seam"></i>
+              <p>Productos</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/categorias/index.html" class="nav-link">
+              <i class="nav-icon bi bi-tags"></i>
+              <p>Categorías</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/clientes/index.html" class="nav-link">
+              <i class="nav-icon bi bi-people"></i>
+              <p>Clientes</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/proveedores/index.html" class="nav-link">
+              <i class="nav-icon bi bi-truck"></i>
+              <p>Proveedores</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/compras/index.html" class="nav-link">
+              <i class="nav-icon bi bi-cart-plus"></i>
+              <p>Compras</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/ventas/index.html" class="nav-link active">
+              <i class="nav-icon bi bi-cash-stack"></i>
+              <p>Ventas</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/inventario/index.html" class="nav-link">
+              <i class="nav-icon bi bi-boxes"></i>
+              <p>Inventario</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/reportes/index.html" class="nav-link">
+              <i class="nav-icon bi bi-bar-chart"></i>
+              <p>Reportes</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/usuarios/index.html" class="nav-link">
+              <i class="nav-icon bi bi-person-gear"></i>
+              <p>Usuarios</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/ventas/configuracion/index.html" class="nav-link">
+              <i class="nav-icon bi bi-gear"></i>
+              <p>Configuración</p>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-6">
+            <h3 class="mb-0">
+              <i class="bi bi-cash-stack me-2"></i>
+              Gestión de Ventas
+            </h3>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-end">
+              <li class="breadcrumb-item"><a href="/ventas/dashboard/index.html">Dashboard</a></li>
+              <li class="breadcrumb-item active">Ventas</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div id="cajaStatus" class="alert alert-info d-flex justify-content-between align-items-center gap-3 flex-wrap" role="status"><span>Comprobando el turno de caja…</span><a class="btn btn-sm btn-outline-primary" href="/ventas/caja/index.html">Abrir caja</a></div>
+        <div class="row mb-3">
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-primary">
+              <div class="card-body">
+                <div class="value" id="statItems">0</div>
+                <div>Items</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-success">
+              <div class="card-body">
+                <div class="value" id="statSubtotal">S/ 0.00</div>
+                <div>Subtotal</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="card small-box-stat text-bg-secondary">
+              <div class="card-body">
+                <div class="value" id="statCliente">-</div>
+                <div>Cliente</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="card h-100">
+              <div class="card-header">
+                <h3 class="card-title">Nueva venta</h3>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="clienteSelect" class="form-label">Cliente</label>
+                    <select id="clienteSelect" class="form-select" required></select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="monedaSelect" class="form-label">Moneda</label>
+                    <select id="monedaSelect" class="form-select">
+                      <option value="PEN">PEN</option>
+                      <option value="USD">USD</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="metodoPagoSelect" class="form-label">Medio de pago</label>
+                    <select id="metodoPagoSelect" class="form-select" required>
+                      <option value="EFECTIVO">Efectivo</option>
+                      <option value="YAPE">Yape</option>
+                      <option value="PLIN">Plin</option>
+                      <option value="TARJETA">Tarjeta</option>
+                      <option value="TRANSFERENCIA">Transferencia</option>
+                      <option value="OTRO">Otro</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="serieSelect" class="form-label">Serie</label>
+                    <select id="serieSelect" class="form-select">
+                      <option value="1">001</option>
+                      <option value="2">002</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="tipoComprobanteSelect" class="form-label">Tipo</label>
+                    <select id="tipoComprobanteSelect" class="form-select">
+                      <option value="1">Factura</option>
+                      <option value="2">Boleta</option>
+                      <option value="3">Nota</option>
+                    </select>
+                  </div>
+                </div>
+
+                <hr>
+
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-6">
+                    <label for="productoSearch" class="form-label">Buscar producto</label>
+                    <input id="productoSearch" type="text" class="form-control" placeholder="Nombre o código" />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="productoSelect" class="form-label">Producto</label>
+                    <select id="productoSelect" class="form-select"></select>
+                  </div>
+                  <div class="col-md-5">
+                    <label for="cantidadInput" class="form-label">Cantidad</label>
+                    <input id="cantidadInput" type="number" min="1" value="1" class="form-control" />
+                  </div>
+                  <div class="col-md-5">
+                    <label for="precioInput" class="form-label">Precio unitario</label>
+                    <input id="precioInput" type="number" min="0" step="0.01" value="0" class="form-control" />
+                  </div>
+                  <div class="col-md-2 d-grid">
+                    <button id="agregarItemBtn" type="button" class="btn btn-primary" title="Agregar producto a la venta">
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">Detalle de venta</h3>
+                <button id="guardarVentaBtn" type="button" class="btn btn-success">
+                  <i class="bi bi-check-circle me-1"></i>
+                  Registrar venta
+                </button>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover table-compact mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Producto</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-center">Acción</th>
+                      </tr>
+                    </thead>
+                    <tbody id="carritoBody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center">
+                <span class="text-muted">Total estimado (incluye IGV 18%)</span>
+                <strong id="totalVenta">S/ 0.00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h3 class="card-title mb-1">Ventas registradas</h3>
+              <div class="small text-muted">Historial cargado desde la base de datos</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span id="ventasCount" class="badge text-bg-secondary">0 registros</span>
+              <button id="actualizarVentasBtn" type="button" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-clockwise me-1"></i>Actualizar
+              </button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-compact mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Venta</th>
+                    <th>Fecha</th>
+                    <th>Garantía hasta</th>
+                    <th>Cliente</th>
+                    <th>Comprobante</th>
+                    <th>Moneda</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="ventasRegistradasBody">
+                  <tr><td colspan="9" class="text-center text-muted py-4">Cargando ventas guardadas…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal fade" id="devolucionModal" tabindex="-1" aria-labelledby="devolucionModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <form class="modal-content" id="devolucionForm">
+      <div class="modal-header"><h5 class="modal-title" id="devolucionModalTitle">Registrar devolución</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="devolucionVentaId">
+        <p class="text-muted">Indica las unidades y el motivo. Puedes registrar el cambio sin reembolso o elegir el medio usado para devolver el dinero.</p>
+        <div id="devolucionPlazo" class="alert alert-info py-2" role="status"></div>
+        <div id="devolucionItems" class="d-grid gap-2"></div>
+        <div class="row g-3 mt-1 align-items-end">
+          <div class="col-md-7">
+            <label class="form-label" for="devolucionMetodoReembolso">Medio de reembolso</label>
+            <select class="form-select" id="devolucionMetodoReembolso">
+              <option value="EFECTIVO" selected>Efectivo</option>
+              <option value="TARJETA">Tarjeta</option>
+              <option value="TRANSFERENCIA">Transferencia</option>
+              <option value="YAPE">Yape</option>
+              <option value="PLIN">Plin</option>
+              <option value="CHEQUE">Cheque</option>
+              <option value="OTRO">Otro</option>
+              <option value="">Sin reembolso (cambio)</option>
+            </select>
+            <small class="form-text">El efectivo se valida contra el saldo disponible de la caja abierta.</small>
+          </div>
+          <div class="col-md-5"><div class="alert alert-info mb-0 py-2" id="devolucionImporteEstimado" aria-live="polite">Reembolso estimado: S/ 0.00</div></div>
+        </div>
+        <label class="form-label mt-3" for="devolucionMotivo">Motivo</label>
+        <textarea class="form-control" id="devolucionMotivo" maxlength="500" required rows="3" placeholder="Describe el motivo de la devolución"></textarea>
+        <div id="devolucionError" class="text-danger small mt-2" role="alert"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary" id="guardarDevolucionBtn">Guardar devolución</button></div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const PRODUCT_API_URL = '/api/productos/vista';
+  const CLIENT_API_URL = '/api/clientes';
+  const SALE_API_URL = '/api/ventas';
+
+  const clienteSelect = document.getElementById('clienteSelect');
+  const monedaSelect = document.getElementById('monedaSelect');
+  const metodoPagoSelect = document.getElementById('metodoPagoSelect');
+  const serieSelect = document.getElementById('serieSelect');
+  const tipoComprobanteSelect = document.getElementById('tipoComprobanteSelect');
+  const productoSearch = document.getElementById('productoSearch');
+  const productoSelect = document.getElementById('productoSelect');
+  const cantidadInput = document.getElementById('cantidadInput');
+  const precioInput = document.getElementById('precioInput');
+  const carritoBody = document.getElementById('carritoBody');
+  const ventasRegistradasBody = document.getElementById('ventasRegistradasBody');
+  const ventasCount = document.getElementById('ventasCount');
+  const agregarItemBtn = document.getElementById('agregarItemBtn');
+  const guardarVentaBtn = document.getElementById('guardarVentaBtn');
+  const actualizarVentasBtn = document.getElementById('actualizarVentasBtn');
+  const devolucionModal = new bootstrap.Modal(document.getElementById('devolucionModal'));
+  const devolucionForm = document.getElementById('devolucionForm');
+  const devolucionItems = document.getElementById('devolucionItems');
+  const devolucionError = document.getElementById('devolucionError');
+  const guardarDevolucionBtn = document.getElementById('guardarDevolucionBtn');
+  const devolucionMetodoReembolso = document.getElementById('devolucionMetodoReembolso');
+  const devolucionImporteEstimado = document.getElementById('devolucionImporteEstimado');
+  const devolucionPlazo = document.getElementById('devolucionPlazo');
+
+  const statItems = document.getElementById('statItems');
+  const statSubtotal = document.getElementById('statSubtotal');
+  const statCliente = document.getElementById('statCliente');
+  const totalVenta = document.getElementById('totalVenta');
+
+  let productos = [];
+  let clientes = [];
+  let carrito = [];
+  let cajaAbierta = false;
+  let totalVentaDevolucion = 0;
+  let baseVentaDevolucion = 0;
+  let basePreviamenteDevuelta = 0;
+  let monedaVentaDevolucion = 'PEN';
+  let devolucionEnPlazo = true;
+
+  const fechaLimiteDevolucion = (fechaVenta) => {
+    if (!fechaVenta) return null;
+    const diaVenta = String(fechaVenta).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(diaVenta)) return null;
+    const limite = new Date(`${diaVenta}T00:00:00`);
+    limite.setDate(limite.getDate() + 5);
+    return limite;
+  };
+
+  const estaEnPlazoDevolucion = (fechaVenta) => {
+    const limite = fechaLimiteDevolucion(fechaVenta);
+    if (!limite) return false;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return hoy <= limite;
+  };
+
+  const formatMoney = (value, currency = monedaSelect.value || 'PEN') => {
+    const amount = Number(value || 0);
+    return new Intl.NumberFormat('es-PE', {
+      style: 'currency',
+      currency: currency === 'USD' ? 'USD' : 'PEN'
+    }).format(amount);
+  };
+
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+
+  const cargarVentas = async () => {
+    ventasRegistradasBody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Cargando ventas guardadas…</td></tr>';
+    actualizarVentasBtn.disabled = true;
+    try {
+      const response = await fetch(SALE_API_URL);
+      if (!response.ok) throw new Error(`No se pudo consultar el historial (HTTP ${response.status}).`);
+      const resultado = await response.json();
+      if (!Array.isArray(resultado)) throw new Error('El servidor devolvió un formato de ventas inesperado.');
+
+      const ventas = resultado.slice().sort((a, b) => Number(b.idventa || 0) - Number(a.idventa || 0));
+      ventasCount.textContent = `${ventas.length} ${ventas.length === 1 ? 'registro' : 'registros'}`;
+      if (!ventas.length) {
+        ventasRegistradasBody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Aún no hay ventas registradas en la base de datos.</td></tr>';
+        return;
+      }
+
+      ventasRegistradasBody.innerHTML = ventas.map((venta) => {
+        const cliente = clientes.find((item) => String(item.idCliente) === String(venta.idcliente));
+        const nombreCliente = cliente
+          ? `${cliente.nombres || ''} ${cliente.apellidos || ''}`.trim()
+          : `Cliente #${venta.idcliente ?? '—'}`;
+        const fecha = venta.fecha ? new Date(venta.fecha) : null;
+        const fechaTexto = fecha && !Number.isNaN(fecha.getTime())
+          ? new Intl.DateTimeFormat('es-PE', { dateStyle: 'short', timeStyle: 'short' }).format(fecha)
+          : '—';
+        const fechaGarantia = String(venta.fechaGarantiaHasta || (venta.fecha ? fechaLimiteDevolucion(venta.fecha) : '')).slice(0, 10);
+        const garantiaVigente = fechaGarantia && fechaGarantia >= new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+        const garantiaTexto = fechaGarantia ? `${garantiaVigente ? 'Vigente hasta' : 'Vencida'} ${new Intl.DateTimeFormat('es-PE', { dateStyle: 'short' }).format(new Date(`${fechaGarantia}T12:00:00`))}` : '—';
+        const activo = venta.estado === true || venta.estado === 1 || venta.estado === '1';
+        return `
+          <tr>
+            <td>#${escapeHtml(venta.idventa)}</td>
+            <td>${escapeHtml(fechaTexto)}</td>
+            <td>${escapeHtml(garantiaTexto)}</td>
+            <td>${escapeHtml(nombreCliente)}</td>
+            <td>#${escapeHtml(venta.idcomprobante)}</td>
+            <td>${escapeHtml(venta.moneda || 'PEN')} · ${escapeHtml(venta.metodoPago || '—')}</td>
+            <td class="text-end">${escapeHtml(formatMoney(venta.total, venta.moneda))}</td>
+            <td class="text-center"><span class="badge history-status ${activo ? 'text-bg-success' : 'text-bg-secondary'}">${activo ? 'Registrada' : 'Anulada'}</span></td>
+            <td class="text-center text-nowrap"><a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="/ventas/comprobantes/index.html?id=${encodeURIComponent(venta.idventa)}"><i class="bi bi-printer me-1"></i>Imprimir</a> ${activo ? `<button type="button" class="btn btn-outline-primary btn-sm js-devolver" data-venta="${escapeHtml(venta.idventa)}"><i class="bi bi-arrow-return-left me-1"></i>Devolver</button> <button type="button" class="btn btn-outline-danger btn-sm js-anular" data-venta="${escapeHtml(venta.idventa)}">Anular</button>` : ''}</td>
+          </tr>`;
+      }).join('');
+    } catch (error) {
+      console.error('Error cargando el historial de ventas:', error);
+      ventasCount.textContent = 'Error';
+      ventasRegistradasBody.innerHTML = `<tr><td colspan="9" class="text-center text-danger py-4">${escapeHtml(error.message || 'No se pudo cargar el historial.')}</td></tr>`;
+    } finally {
+      actualizarVentasBtn.disabled = false;
+    }
+  };
+
+  const renderClientes = () => {
+    clienteSelect.innerHTML = '<option value="">Seleccione un cliente</option>' + clientes.map((cliente) => {
+      const nombreCompleto = `${cliente.nombres || ''} ${cliente.apellidos || ''}`.trim();
+      return `<option value="${cliente.idCliente}">${nombreCompleto || 'Cliente'} - ${cliente.numeroDocumento || 'Sin documento'}</option>`;
+    }).join('');
+  };
+
+  const renderProductos = () => {
+    const termino = (productoSearch.value || '').trim().toLowerCase();
+    const filtrados = productos.filter((producto) => {
+      const nombre = `${producto.nombre || ''} ${producto.codigo || ''}`.toLowerCase();
+      return !termino || nombre.includes(termino);
+    });
+
+    productoSelect.innerHTML = filtrados.length
+      ? filtrados.map((producto) => `<option value="${producto.idproducto}">${producto.nombre} (${producto.codigo || 'SIN CÓDIGO'})</option>`).join('')
+      : '<option value="">Sin productos coincidentes</option>';
+
+    if (filtrados.length) {
+      const selected = filtrados[0];
+      productoSelect.value = String(selected.idproducto);
+      if (Number(selected.cantidadTotal) > 0) {
+        precioInput.value = Number(selected.precioVenta || 0).toFixed(2);
+      }
+    }
+  };
+
+  const actualizarResumen = () => {
+    const totalItems = carrito.reduce((acc, item) => acc + Number(item.cantidad || 0), 0);
+    const subtotal = carrito.reduce((acc, item) => acc + Number(item.cantidad || 0) * Number(item.precio || 0), 0);
+    const clienteSeleccionado = clientes.find((cliente) => String(cliente.idCliente) === String(clienteSelect.value));
+    const nombreCliente = clienteSeleccionado ? `${clienteSeleccionado.nombres || ''} ${clienteSeleccionado.apellidos || ''}`.trim() : '-';
+
+    statItems.textContent = String(totalItems);
+    statSubtotal.textContent = formatMoney(subtotal);
+    statCliente.textContent = nombreCliente || '-';
+    totalVenta.textContent = formatMoney(subtotal + Math.round(subtotal * 18) / 100);
+  };
+
+  const renderCarrito = () => {
+    if (!carrito.length) {
+      carritoBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">
+            <i class="bi bi-bag-x me-2"></i>
+            No hay productos agregados a la venta.
+          </td>
+        </tr>
+      `;
+      actualizarResumen();
+      return;
+    }
+
+    carritoBody.innerHTML = carrito.map((item) => `
+      <tr>
+        <td>${item.nombre}</td>
+        <td class="text-center">${item.cantidad}</td>
+        <td class="text-end">${formatMoney(item.precio)}</td>
+        <td class="text-end">${formatMoney(item.cantidad * item.precio)}</td>
+        <td class="text-center">
+          <button type="button" class="btn btn-sm btn-outline-danger" data-id="${item.idproducto}" data-action="remove-item">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+
+    actualizarResumen();
+  };
+
+  const agregarItem = () => {
+    const productoId = Number(productoSelect.value);
+    const cantidad = Number(cantidadInput.value || 0);
+    const precio = Number(precioInput.value || 0);
+
+    if (!productoId || !cantidad || cantidad <= 0) {
+      window.showAppToast('Selecciona un producto válido y una cantidad mayor a cero.', 'warning');
+      return;
+    }
+
+    if (!precio || precio <= 0) {
+      window.showAppToast('El precio unitario debe ser mayor a cero.', 'warning');
+      return;
+    }
+
+    const producto = productos.find((item) => Number(item.idproducto) === productoId);
+    if (!producto) {
+      window.showAppToast('No se encontró el producto seleccionado.', 'danger');
+      return;
+    }
+
+    const itemExistente = carrito.find((item) => Number(item.idproducto) === Number(productoId));
+
+    if (itemExistente) {
+      itemExistente.cantidad += cantidad;
+      itemExistente.precio = precio;
+    } else {
+      carrito.push({
+        idproducto: Number(producto.idproducto),
+        nombre: producto.nombre,
+        cantidad,
+        precio
+      });
+    }
+
+    renderCarrito();
+    cantidadInput.value = 1;
+  };
+
+  const registrarVenta = async () => {
+    if (!cajaAbierta) {
+      window.showAppToast('Abre un turno de caja antes de registrar una venta.', 'warning');
+      return;
+    }
+    if (!clienteSelect.value) {
+      window.showAppToast('Selecciona un cliente para registrar la venta.', 'warning');
+      return;
+    }
+
+    if (!carrito.length) {
+      window.showAppToast('Agrega al menos un producto a la venta.', 'warning');
+      return;
+    }
+
+    const payload = {
+      idserie: Number(serieSelect.value),
+      idtipoComprobante: Number(tipoComprobanteSelect.value),
+      idcliente: Number(clienteSelect.value),
+      moneda: monedaSelect.value,
+      metodoPago: metodoPagoSelect.value,
+      productos: carrito.map((item) => ({
+        idproducto: item.idproducto,
+        cantidad: Number(item.cantidad),
+        precio: Number(item.precio)
+      }))
+    };
+
+    try {
+      const response = await fetch(SALE_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const contenido = await response.text();
+      if (!response.ok) {
+        let mensaje = contenido;
+        try {
+          const detalle = JSON.parse(contenido);
+          mensaje = detalle.mensaje || detalle.message || detalle.detail || contenido;
+        } catch (_) { /* El servidor puede devolver texto plano. */ }
+        throw new Error(mensaje || `No se pudo registrar la venta (HTTP ${response.status}).`);
+      }
+
+      window.showAppToast('Venta registrada correctamente.', 'success');
+      carrito = [];
+      renderCarrito();
+      productoSearch.value = '';
+      renderProductos();
+      await cargarVentas();
+    } catch (error) {
+      console.error('Error al registrar la venta:', error);
+      window.showAppToast(error.message || 'No se pudo registrar la venta. Verifica los datos e intenta nuevamente.', 'danger');
+    }
+  };
+
+  const cargarProductos = async () => {
+    try {
+      const response = await fetch(PRODUCT_API_URL);
+      if (!response.ok) {
+        throw new Error('No se pudo cargar la lista de productos.');
+      }
+      productos = await response.json();
+      renderProductos();
+    } catch (error) {
+      console.error('Error cargando productos:', error);
+      productoSelect.innerHTML = '<option value="">Error al cargar</option>';
+    }
+  };
+
+  const cargarClientes = async () => {
+    try {
+      const response = await fetch(CLIENT_API_URL);
+      if (!response.ok) {
+        throw new Error('No se pudo cargar la lista de clientes.');
+      }
+      clientes = await response.json();
+      renderClientes();
+    } catch (error) {
+      console.error('Error cargando clientes:', error);
+      clienteSelect.innerHTML = '<option value="">Error al cargar</option>';
+    }
+  };
+
+  const cargarEstadoCaja = async () => {
+    const aviso = document.getElementById('cajaStatus');
+    try {
+      const response = await fetch('/api/caja/actual');
+      if (response.status === 204) {
+        cajaAbierta = false;
+        aviso.className = 'alert alert-warning d-flex justify-content-between align-items-center gap-3 flex-wrap';
+        aviso.innerHTML = '<span><i class="bi bi-exclamation-circle me-2"></i>No hay turno de caja abierto. Debes abrirlo antes de registrar ventas.</span><a class="btn btn-sm btn-warning" href="/ventas/caja/index.html">Abrir caja</a>';
+        return;
+      }
+      if (!response.ok) throw new Error(`No se pudo consultar la caja (HTTP ${response.status}).`);
+      const caja = await response.json();
+      cajaAbierta = caja.estado === 'ABIERTA';
+      aviso.className = 'alert alert-success d-flex justify-content-between align-items-center gap-3 flex-wrap';
+      const fecha = new Intl.DateTimeFormat('es-PE', {dateStyle:'short',timeStyle:'short'}).format(new Date(caja.fechaApertura));
+      aviso.innerHTML = `<span><i class="bi bi-check-circle me-2"></i>Caja abierta #${escapeHtml(caja.id)} desde ${escapeHtml(fecha)}.</span><a class="btn btn-sm btn-outline-success" href="/ventas/caja/index.html">Ver caja</a>`;
+    } catch (error) {
+      cajaAbierta = false;
+      aviso.className = 'alert alert-danger d-flex justify-content-between align-items-center gap-3 flex-wrap';
+      aviso.innerHTML = `<span>${escapeHtml(error.message)}</span><a class="btn btn-sm btn-outline-danger" href="/ventas/caja/index.html">Ir a caja</a>`;
+    }
+  };
+
+  const abrirDevolucion = async (idVenta) => {
+    devolucionError.textContent = '';
+    devolucionForm.reset();
+    totalVentaDevolucion = 0;
+    baseVentaDevolucion = 0;
+    basePreviamenteDevuelta = 0;
+    monedaVentaDevolucion = 'PEN';
+    devolucionEnPlazo = true;
+    devolucionPlazo.className = 'alert alert-info py-2';
+    devolucionPlazo.textContent = 'La devolución está permitida hasta 5 días calendario después de la venta.';
+    document.getElementById('devolucionVentaId').value = idVenta;
+    devolucionItems.innerHTML = '<div class="text-muted">Cargando productos de la venta…</div>';
+    devolucionModal.show();
+    try {
+      const [ventaResponse, detallesResponse, devolucionesResponse] = await Promise.all([
+        fetch(`${SALE_API_URL}/${idVenta}`),
+        fetch(`${SALE_API_URL}/${idVenta}/detalles`),
+        fetch(`${SALE_API_URL}/${idVenta}/devoluciones/detalles`)
+      ]);
+      if (!ventaResponse.ok || !detallesResponse.ok || !devolucionesResponse.ok) throw new Error('No se pudieron cargar los datos de esta venta.');
+      const [venta, detalles, devoluciones] = await Promise.all([ventaResponse.json(), detallesResponse.json(), devolucionesResponse.json()]);
+      devolucionEnPlazo = estaEnPlazoDevolucion(venta.fecha);
+      const limiteDevolucion = fechaLimiteDevolucion(venta.fecha);
+      if (devolucionEnPlazo && limiteDevolucion) {
+        devolucionPlazo.textContent = `Devolución permitida hasta el ${new Intl.DateTimeFormat('es-PE', { dateStyle: 'long' }).format(limiteDevolucion)} (5 días calendario desde la venta).`;
+      } else {
+        devolucionPlazo.className = 'alert alert-danger py-2';
+        devolucionPlazo.textContent = 'El plazo para devolver venció. Solo se aceptan devoluciones durante los primeros 5 días calendario desde la venta.';
+      }
+      totalVentaDevolucion = Number(venta.total || 0);
+      monedaVentaDevolucion = venta.moneda || 'PEN';
+      baseVentaDevolucion = detalles.reduce((total, detalle) => total + Number(detalle.subtotal ?? (Number(detalle.precioUnitario || 0) * Number(detalle.cantidad || 0))), 0);
+      basePreviamenteDevuelta = devoluciones.reduce((total, linea) => total + Number(linea.precioUnitario || 0) * Number(linea.cantidad || 0), 0);
+      devolucionMetodoReembolso.value = venta.metodoPago || '';
+      const devueltos = new Map();
+      devoluciones.forEach((linea) => devueltos.set(Number(linea.idDetalleVenta), (devueltos.get(Number(linea.idDetalleVenta)) || 0) + Number(linea.cantidad || 0)));
+      const pendientes = detalles.map((detalle) => ({
+        ...detalle,
+        pendiente: Number(detalle.cantidad || 0) - (devueltos.get(Number(detalle.iddetalle)) || 0),
+        nombre: productos.find((p) => Number(p.idproducto) === Number(detalle.idproducto))?.nombre || `Producto #${detalle.idproducto}`
+      })).filter((detalle) => detalle.pendiente > 0);
+      devolucionItems.innerHTML = pendientes.length ? pendientes.map((detalle) => `
+        <label class="border rounded p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span><strong>${escapeHtml(detalle.nombre)}</strong><small class="d-block text-muted">Vendidas: ${detalle.cantidad} · Pendientes de devolución: ${detalle.pendiente}</small></span>
+          <span class="d-flex align-items-center gap-2"><span class="small">Cantidad</span><input class="form-control devolucion-cantidad" type="number" min="0" max="${detalle.pendiente}" value="0" data-detalle="${detalle.iddetalle}" data-precio="${Number(detalle.precioUnitario || 0)}" style="width:90px" aria-label="Cantidad a devolver de ${escapeHtml(detalle.nombre)}"></span>
+        </label>`).join('') : '<div class="alert alert-info mb-0">Todos los productos de esta venta ya fueron devueltos.</div>';
+      guardarDevolucionBtn.disabled = pendientes.length === 0 || !devolucionEnPlazo;
+      actualizarImporteDevolucion();
+    } catch (error) {
+      devolucionItems.innerHTML = '';
+      devolucionError.textContent = error.message;
+    }
+  };
+
+  const valorBrutoDevuelto = (base) => {
+    if (baseVentaDevolucion <= 0 || base <= 0) return 0;
+    if (base >= baseVentaDevolucion) return totalVentaDevolucion;
+    return Math.round((totalVentaDevolucion * base / baseVentaDevolucion) * 100) / 100;
+  };
+
+  const actualizarImporteDevolucion = () => {
+    const baseActual = [...devolucionItems.querySelectorAll('.devolucion-cantidad')]
+      .reduce((total, input) => total + Number(input.dataset.precio || 0) * Number(input.value || 0), 0);
+    const importe = Math.max(0, valorBrutoDevuelto(basePreviamenteDevuelta + baseActual)
+      - valorBrutoDevuelto(basePreviamenteDevuelta));
+    const sinReembolso = !devolucionMetodoReembolso.value;
+    devolucionImporteEstimado.className = `alert ${sinReembolso ? 'alert-secondary' : 'alert-info'} mb-0 py-2`;
+    devolucionImporteEstimado.textContent = sinReembolso
+      ? 'Esta devolución no generará una salida de dinero.'
+      : `Reembolso estimado: ${formatMoney(importe, monedaVentaDevolucion)}${cajaAbierta ? '' : ' · abre la caja para registrar el reembolso'}`;
+  };
+
+  devolucionItems.addEventListener('input', actualizarImporteDevolucion);
+  devolucionMetodoReembolso.addEventListener('change', actualizarImporteDevolucion);
+
+  devolucionForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    devolucionError.textContent = '';
+    const items = [...devolucionItems.querySelectorAll('.devolucion-cantidad')]
+      .map((input) => ({ idDetalleVenta: Number(input.dataset.detalle), cantidad: Number(input.value || 0) }))
+      .filter((item) => item.cantidad > 0);
+    if (!items.length) {
+      devolucionError.textContent = 'Ingresa al menos una cantidad a devolver.';
+      return;
+    }
+    if (!devolucionEnPlazo) {
+      devolucionError.textContent = 'El plazo para registrar esta devolución ya venció (máximo 5 días calendario desde la venta).';
+      return;
+    }
+    guardarDevolucionBtn.disabled = true;
+    try {
+      const response = await fetch(`${SALE_API_URL}/${document.getElementById('devolucionVentaId').value}/devoluciones`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ motivo: document.getElementById('devolucionMotivo').value.trim(), metodoReembolso: devolucionMetodoReembolso.value || null, items })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || result.mensaje || 'No se pudo registrar la devolución.');
+      devolucionModal.hide();
+      await cargarVentas();
+      const reembolso = Number(result.importeReembolsado || 0);
+      const mensaje = reembolso > 0
+        ? `Devolución registrada; inventario actualizado y reembolso de ${formatMoney(reembolso, monedaVentaDevolucion)} enviado a caja.`
+        : 'Devolución registrada; inventario actualizado sin reembolso.';
+      window.showAppToast(mensaje, 'success');
+    } catch (error) {
+      devolucionError.textContent = error.message;
+      guardarDevolucionBtn.disabled = false;
+    }
+  });
+
+  ventasRegistradasBody.addEventListener('click', async (event) => {
+    const devolver = event.target.closest('.js-devolver');
+    if (devolver) return abrirDevolucion(devolver.dataset.venta);
+    const anular = event.target.closest('.js-anular');
+    if (!anular || !window.confirm(`¿Anular la venta #${anular.dataset.venta}? Se restituirá el stock pendiente y se registrará el reembolso correspondiente. Para pagos en efectivo se requiere caja abierta y saldo suficiente.`)) return;
+    anular.disabled = true;
+    try {
+      const response = await fetch(`${SALE_API_URL}/${anular.dataset.venta}/anular`, { method: 'PUT' });
+      const result = response.status === 204 ? {} : await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || result.mensaje || (response.status === 404 ? 'No se encontró la venta.' : 'No se pudo anular la venta.'));
+      await cargarVentas();
+      window.showAppToast('Venta anulada; stock restituido y reembolso registrado en caja cuando correspondía.', 'success');
+    } catch (error) {
+      window.showAppToast(error.message, 'danger');
+      anular.disabled = false;
+    }
+  });
+
+  productoSearch.addEventListener('input', renderProductos);
+  productoSelect.addEventListener('change', () => {
+    const selected = productos.find((producto) => Number(producto.idproducto) === Number(productoSelect.value));
+    if (selected) {
+      precioInput.value = Number(selected.precioVenta || 0).toFixed(2);
+    }
+  });
+
+  agregarItemBtn.addEventListener('click', agregarItem);
+  guardarVentaBtn.addEventListener('click', registrarVenta);
+
+  carritoBody.addEventListener('click', (event) => {
+    const boton = event.target.closest('[data-action="remove-item"]');
+    if (!boton) return;
+    const idProducto = Number(boton.dataset.id);
+    carrito = carrito.filter((item) => Number(item.idproducto) !== idProducto);
+    renderCarrito();
+  });
+
+  clienteSelect.addEventListener('change', actualizarResumen);
+  monedaSelect.addEventListener('change', actualizarResumen);
+  actualizarVentasBtn.addEventListener('click', cargarVentas);
+
+  Promise.all([cargarClientes(), cargarProductos(), cargarEstadoCaja()]).then(cargarVentas);
+  renderCarrito();
+</script>
+</body>
+</html>

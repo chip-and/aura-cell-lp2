@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notas de débito | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Ventas celulares</a><span class="navbar-text text-secondary">Gestión de comprobantes</span></div>
+  </nav>
+  <main class="app-main">
+    <div class="app-content-header"><div class="container-fluid"><h1>Notas de débito</h1><p class="text-secondary mb-0">Registra cargos adicionales vinculados a un comprobante emitido.</p></div></div>
+    <div class="app-content"><div class="container-fluid">
+      <div id="notice" class="alert d-none" role="status"></div>
+      <section class="card mb-4">
+        <div class="card-header"><h2 class="card-title fw-bold">Nueva nota</h2></div>
+        <form id="debitForm">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-lg-6"><label class="form-label" for="sourceId">Comprobante de origen</label><select class="form-select" id="sourceId" required><option value="">Cargando comprobantes…</option></select></div>
+              <div class="col-sm-4 col-lg-2"><label class="form-label" for="serie">Serie</label><input class="form-control" id="serie" maxlength="4" placeholder="F001" required></div>
+              <div class="col-sm-4 col-lg-2"><label class="form-label" for="numero">Número</label><input class="form-control" id="numero" inputmode="numeric" maxlength="8" placeholder="00000001" pattern="[0-9]{1,8}" required></div>
+              <div class="col-sm-4 col-lg-2"><label class="form-label" for="moneda">Moneda</label><select class="form-select" id="moneda"><option value="PEN">PEN</option><option value="USD">USD</option></select></div>
+              <div class="col-12"><label class="form-label" for="motivo">Motivo</label><input class="form-control" id="motivo" maxlength="250" placeholder="Intereses, gastos adicionales u otro cargo" required></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-4 mb-2"><h3 class="h6 fw-bold mb-0">Conceptos adicionales</h3><button class="btn btn-outline-primary btn-sm" id="addItem" type="button"><i class="bi bi-plus-lg me-1"></i>Agregar concepto</button></div>
+            <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Descripción</th><th style="width:120px">Cantidad</th><th style="width:180px">Precio unitario</th><th style="width:70px"></th></tr></thead><tbody id="items"></tbody></table></div>
+            <div class="row justify-content-end"><div class="col-md-5 col-lg-4"><div class="d-flex justify-content-between py-1"><span>Subtotal</span><span id="subtotalPreview">S/ 0.00</span></div><div class="d-flex justify-content-between py-1"><span>IGV (18%)</span><span id="igvPreview">S/ 0.00</span></div><div class="d-flex justify-content-between border-top mt-2 pt-2 debit-total"><span>Total</span><span id="totalPreview">S/ 0.00</span></div></div></div>
+          </div>
+          <div class="card-footer d-flex justify-content-end gap-2"><button class="btn btn-light" type="reset">Limpiar</button><button class="btn btn-primary" id="saveButton" type="submit">Emitir nota de débito</button></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header d-flex justify-content-between align-items-center"><h2 class="card-title fw-bold">Notas registradas</h2><button class="btn btn-outline-secondary btn-sm" id="refreshNotes" type="button"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button></div>
+        <div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Fecha</th><th>Nota</th><th>Comprobante origen</th><th>Motivo</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody id="noteRows"><tr><td colspan="7" class="text-center text-secondary py-4">Cargando…</td></tr></tbody></table></div>
+      </section>
+    </div></div>
+  </main>
+</div>
+<script>
+(() => {
+  const api = '/api/notas-debito';
+  const form = document.getElementById('debitForm');
+  const items = document.getElementById('items');
+  const notice = document.getElementById('notice');
+  const currency = () => document.getElementById('moneda').value === 'USD' ? '$' : 'S/';
+  const money = value => `${currency()} ${Number(value || 0).toFixed(2)}`;
+  const showNotice = (text, kind = 'danger') => { notice.textContent = text; notice.className = `alert alert-${kind}`; };
+
+  function addItem(description = '', quantity = 1, price = '') {
+    const row = document.createElement('tr');
+    row.innerHTML = '<td><input class="form-control" data-description maxlength="250" placeholder="Descripción del cargo" required></td><td><input class="form-control" data-quantity type="number" min="1" step="1" value="1" required></td><td><input class="form-control" data-price type="number" min="0.01" step="0.01" placeholder="0.00" required></td><td><button class="btn btn-outline-danger btn-sm" type="button" aria-label="Eliminar concepto"><i class="bi bi-trash"></i></button></td>';
+    row.querySelector('[data-description]').value = description;
+    row.querySelector('[data-quantity]').value = quantity;
+    row.querySelector('[data-price]').value = price;
+    row.querySelector('button').addEventListener('click', () => { if (items.rows.length > 1) row.remove(); updateTotals(); });
+    row.querySelectorAll('input').forEach(input => input.addEventListener('input', updateTotals));
+    items.appendChild(row);
+  }
+
+  function updateTotals() {
+    const subtotal = [...items.querySelectorAll('tr')].reduce((sum, row) => sum + Number(row.querySelector('[data-quantity]').value || 0) * Number(row.querySelector('[data-price]').value || 0), 0);
+    const igv = Math.round(subtotal * 18) / 100;
+    document.getElementById('subtotalPreview').textContent = money(subtotal);
+    document.getElementById('igvPreview').textContent = money(igv);
+    document.getElementById('totalPreview').textContent = money(subtotal + igv);
+  }
+
+  async function loadSources() {
+    const select = document.getElementById('sourceId');
+    try {
+      const response = await fetch('/api/comprobantes');
+      if (!response.ok) throw new Error('No se pudieron cargar los comprobantes.');
+      const data = await response.json();
+      select.replaceChildren(new Option('Selecciona un comprobante', ''));
+      data.filter(item => item.estado !== false).forEach(item => {
+        const option = new Option(`${item.idserie || ''}-${item.numero || ''} · ${item.moneda || 'PEN'} ${Number(item.importe || 0).toFixed(2)}`, item.idcomprobante);
+        option.dataset.currency = item.moneda || 'PEN';
+        select.add(option);
+      });
+      if (!select.options.length || select.options.length === 1) select.replaceChildren(new Option('No hay comprobantes activos', ''));
+    } catch (error) { select.replaceChildren(new Option(error.message, '')); }
+  }
+
+  async function loadNotes() {
+    const body = document.getElementById('noteRows');
+    try {
+      const response = await fetch(api);
+      if (!response.ok) throw new Error('No se pudo cargar el historial.');
+      const notes = await response.json();
+      body.replaceChildren();
+      if (!notes.length) { body.innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-4">Todavía no hay notas de débito.</td></tr>'; return; }
+      notes.forEach(note => {
+        const row = document.createElement('tr');
+        const values = [new Date(note.fechaEmision).toLocaleString('es-PE'), `${note.serie}-${note.numero}`, note.idComprobanteOrigen, note.motivo, `${note.moneda} ${Number(note.importeTotal).toFixed(2)}`, note.estado ? 'Emitida' : 'Anulada'];
+        values.forEach(value => { const cell = document.createElement('td'); cell.textContent = value ?? ''; row.appendChild(cell); });
+        const actionCell = document.createElement('td');
+        if (note.estado) {
+          const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn btn-outline-danger btn-sm'; cancel.textContent = 'Anular';
+          cancel.addEventListener('click', async () => {
+            if (!window.confirm(`¿Anular la nota ${note.serie}-${note.numero}?`)) return;
+            const result = await fetch(`${api}/${note.idNotaDebito}/anular`, { method: 'PUT' });
+            if (!result.ok) { showNotice('No se pudo anular la nota.'); return; }
+            await loadNotes(); showNotice('Nota anulada.', 'success');
+          });
+          actionCell.appendChild(cancel);
+        }
+        row.appendChild(actionCell); body.appendChild(row);
+      });
+    } catch (error) { const row = document.createElement('tr'), cell = document.createElement('td'); cell.colSpan = 7; cell.className = 'text-center text-danger py-4'; cell.textContent = error.message; row.appendChild(cell); body.replaceChildren(row); }
+  }
+
+  document.getElementById('addItem').addEventListener('click', () => addItem());
+  document.getElementById('refreshNotes').addEventListener('click', loadNotes);
+  document.getElementById('moneda').addEventListener('change', updateTotals);
+  document.getElementById('sourceId').addEventListener('change', event => {
+    const option = event.target.selectedOptions[0];
+    if (option?.dataset.currency) document.getElementById('moneda').value = option.dataset.currency;
+    updateTotals();
+  });
+  form.addEventListener('reset', () => setTimeout(() => { items.replaceChildren(); addItem(); updateTotals(); notice.className = 'alert d-none'; }, 0));
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = document.getElementById('saveButton'); button.disabled = true;
+    const payload = {
+      serie: document.getElementById('serie').value.trim().toUpperCase(),
+      numero: document.getElementById('numero').value.trim().padStart(8, '0'),
+      idComprobanteOrigen: Number(document.getElementById('sourceId').value),
+      motivo: document.getElementById('motivo').value.trim(),
+      moneda: document.getElementById('moneda').value,
+      detalles: [...items.querySelectorAll('tr')].map(row => ({
+        descripcion: row.querySelector('[data-description]').value.trim(),
+        cantidad: Number(row.querySelector('[data-quantity]').value),
+        precioUnitario: Number(row.querySelector('[data-price]').value)
+      }))
+    };
+    try {
+      const response = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'No se pudo registrar la nota.');
+      showNotice(`Nota ${result.serie}-${result.numero} emitida.`, 'success');
+      form.reset(); await loadNotes();
+    } catch (error) { showNotice(error.message); }
+    finally { button.disabled = false; }
+  });
+
+  addItem(); updateTotals(); loadSources(); loadNotes();
+})();
+</script>
+</body>
+</html>

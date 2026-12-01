@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trabajadores | Sistema de ventas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/ventas/ui.css">
+  <script src="/ventas/auth.js"></script>
+  <style>
+    .worker-intro { border: 1px solid var(--bs-border-color); border-radius: 14px; background: radial-gradient(circle at 95% 0%, rgba(59,130,246,.18), transparent 38%), var(--bs-tertiary-bg); }
+    .worker-stat { height: 100%; padding: 18px; border: 1px solid var(--bs-border-color); border-radius: 14px; background: var(--bs-body-bg); }
+    .worker-stat span { color: var(--bs-secondary-color); font-size: .85rem; }
+    .worker-stat strong { display: block; margin-top: 8px; font-size: 1.4rem; }
+    .worker-modal { width: min(100% - 28px, 720px); max-height: min(90vh, 850px); overflow: auto; padding: 0; border: 1px solid var(--bs-border-color); border-radius: 16px; color: var(--bs-body-color); background: var(--bs-body-bg); box-shadow: 0 24px 80px #0008; }
+    .worker-modal::backdrop { background: #020617b3; backdrop-filter: blur(3px); }
+    .worker-modal-header,.worker-modal-footer { position: sticky; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; background: var(--bs-body-bg); }
+    .worker-modal-header { top: 0; border-bottom: 1px solid var(--bs-border-color); }
+    .worker-modal-footer { bottom: 0; justify-content: flex-end; border-top: 1px solid var(--bs-border-color); }
+    .worker-modal-body { padding: 20px; }
+    .worker-table { min-width: 720px !important; }
+    .worker-mode { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px; border-radius: 10px; background: var(--bs-tertiary-bg); }
+  </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body"><div class="container-fluid"><a class="navbar-brand fw-bold" href="/ventas/dashboard/index.html">Ventas celulares</a><span class="navbar-text text-secondary">Gestión de personal</span></div></nav>
+  <main class="app-main">
+    <div class="app-content-header"><div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2"><div><h1>Trabajadores</h1><p class="text-secondary mb-0">Vincula una persona con su puesto y sueldo para incluirla en planillas.</p></div><button id="newWorker" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Registrar trabajador</button></div></div>
+    <div class="app-content"><div class="container-fluid">
+      <div id="notice" class="alert d-none" role="status"></div>
+      <section class="worker-intro p-3 p-lg-4 mb-4"><div class="d-flex gap-3 align-items-start"><i class="bi bi-info-circle fs-4 text-primary"></i><div><strong>Primero identifica a la persona</strong><div class="text-secondary mt-1">Puedes seleccionar una Persona que ya existe o crear sus datos personales aquí. Después se registra su cargo, área, sueldo mensual y fecha de contratación. No hace falta crearle un usuario para pagarle.</div></div></div></section>
+      <div class="row g-3 mb-4"><div class="col-sm-6 col-xl-3"><div class="worker-stat"><span>Trabajadores registrados</span><strong id="totalCount">—</strong></div></div><div class="col-sm-6 col-xl-3"><div class="worker-stat"><span>Activos</span><strong id="activeCount">—</strong></div></div><div class="col-sm-6 col-xl-3"><div class="worker-stat"><span>Inactivos</span><strong id="inactiveCount">—</strong></div></div><div class="col-sm-6 col-xl-3"><div class="worker-stat"><span>Sueldo mensual activo</span><strong id="salaryTotal">—</strong></div></div></div>
+      <section class="card"><div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2"><h2 class="card-title fw-bold"><i class="bi bi-people me-2"></i>Personal registrado</h2><button id="refresh" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button></div><div class="table-responsive"><table class="table table-hover align-middle mb-0 worker-table"><thead><tr><th>Persona</th><th>Documento</th><th>Cargo y área</th><th>Cuenta de acceso</th><th>Sueldo mensual</th><th>Contratación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="workerRows"><tr><td colspan="8" class="text-center text-secondary py-5">Cargando trabajadores…</td></tr></tbody></table></div></section>
+    </div></div>
+  </main>
+</div>
+
+<dialog id="workerDialog" class="worker-modal"><form id="workerForm"><div class="worker-modal-header"><h2 id="formTitle" class="h5 mb-0">Registrar trabajador</h2><button type="button" class="btn-close" data-close aria-label="Cerrar"></button></div><div class="worker-modal-body">
+  <input id="workerId" type="hidden">
+  <div class="worker-mode mb-3" id="personMode"><label class="form-check-label"><input class="form-check-input me-1" type="radio" name="personaMode" value="existing" checked> Vincular Persona existente</label><label class="form-check-label"><input class="form-check-input me-1" type="radio" name="personaMode" value="new"> Crear Persona nueva</label></div>
+  <div id="existingPersonFields" class="mb-3"><label class="form-label" for="personSelect">Persona</label><select id="personSelect" class="form-select"><option value="">Cargando personas…</option></select><div class="form-text">Las personas que ya tienen ficha de trabajador no se muestran.</div><div id="linkedAccountInfo" class="alert alert-info py-2 mt-2 mb-0 small" role="status">Selecciona una persona para consultar si ya tiene cuenta de acceso.</div></div>
+  <fieldset id="newPersonFields" class="border rounded-3 p-3 mb-4" hidden><legend class="float-none w-auto px-2 fs-6 fw-bold">Datos personales</legend><div class="row g-3"><div class="col-sm-6"><label class="form-label" for="personName">Nombres</label><input id="personName" class="form-control" minlength="2" maxlength="100" pattern="[\p{L}\p{M}][\p{L}\p{M} .'-]{0,99}" title="Usa letras, espacios, apóstrofos o guiones; no se permiten números." autocomplete="given-name"></div><div class="col-sm-6"><label class="form-label" for="personLastName">Apellidos</label><input id="personLastName" class="form-control" minlength="2" maxlength="100" pattern="[\p{L}\p{M}][\p{L}\p{M} .'-]{0,99}" title="Usa letras, espacios, apóstrofos o guiones; no se permiten números." autocomplete="family-name"></div><div class="col-sm-6"><label class="form-label" for="personDocType">Tipo de documento</label><select id="personDocType" class="form-select"></select></div><div class="col-sm-6"><label class="form-label" for="personDocument">Número de documento</label><input id="personDocument" class="form-control" maxlength="20" autocomplete="off"></div><div class="col-sm-6"><label class="form-label" for="personPhone">Teléfono</label><input id="personPhone" type="tel" inputmode="numeric" class="form-control" maxlength="15" pattern="(?:[0-9]{7,15})?" title="Ingresa solo números, entre 7 y 15 dígitos." autocomplete="tel"></div><div class="col-sm-6"><label class="form-label" for="personEmail">Correo</label><input id="personEmail" class="form-control" type="email" maxlength="150" autocomplete="email"></div></div></fieldset>
+  <div class="row g-3"><div class="col-sm-6"><label class="form-label" for="jobTitle">Cargo laboral</label><div class="input-group"><select id="jobTitle" class="form-select" required></select><button id="addJobTitle" class="btn btn-outline-secondary" type="button" aria-label="Agregar cargo al catálogo" title="Agregar cargo"><i class="bi bi-plus-lg"></i></button></div><div class="form-text">Es el puesto de trabajo, no el rol de acceso al sistema.</div></div><div class="col-sm-6"><label class="form-label" for="jobArea">Área de trabajo</label><div class="input-group"><select id="jobArea" class="form-select"></select><button id="addJobArea" class="btn btn-outline-secondary" type="button" aria-label="Agregar área al catálogo" title="Agregar área"><i class="bi bi-plus-lg"></i></button></div></div><div class="col-sm-6"><label class="form-label" for="jobSalary">Sueldo mensual (S/)</label><input id="jobSalary" class="form-control" type="number" min="0" step="0.01" required></div><div class="col-sm-6"><label class="form-label" for="hireDate">Fecha de contratación</label><input id="hireDate" class="form-control" type="date" required></div><div class="col-sm-6"><label class="form-label" for="salaryEffectiveDate">Sueldo vigente desde</label><input id="salaryEffectiveDate" class="form-control" type="date" required><div class="form-text">En un registro nuevo, normalmente coincide con la fecha de contratación.</div></div><div class="col-sm-6" id="salaryReasonField" hidden><label class="form-label" for="salaryReason">Motivo del cambio de sueldo</label><input id="salaryReason" class="form-control" maxlength="250" placeholder="Ej. Aumento acordado"></div><div class="col-12" id="workerActiveField" hidden><label class="form-check-label"><input id="workerActive" class="form-check-input me-1" type="checkbox"> Trabajador activo</label></div></div>
+  </div><div class="worker-modal-footer"><button type="button" class="btn btn-light" data-close>Cancelar</button><button id="saveWorker" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Guardar trabajador</button></div></form></dialog>
+
+<dialog id="salaryHistoryDialog" class="worker-modal"><div class="worker-modal-header"><h2 id="salaryHistoryTitle" class="h5 mb-0">Historial de sueldos</h2><button type="button" class="btn-close" data-close="salaryHistoryDialog" aria-label="Cerrar"></button></div><div class="worker-modal-body"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Sueldo</th><th>Vigente desde</th><th>Motivo</th><th>Registrado por</th></tr></thead><tbody id="salaryHistoryRows"></tbody></table></div></div><div class="worker-modal-footer"><button type="button" class="btn btn-light" data-close="salaryHistoryDialog">Cerrar</button></div></dialog>
+
+<script>
+(() => {
+  const apiWorkers='/api/trabajadores', apiPersons='/api/personas', apiUsers='/api/usuarios', apiCatalogs='/api/catalogos-personal';
+  const money=value=>`S/ ${Number(value||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const today=()=>{const date=new Date();return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const notice=document.getElementById('notice'); let workers=[], persons=[], users=[], editing=null;
+  const tell=(message,kind='success')=>{notice.textContent=message;notice.className=`alert alert-${kind}`;notice.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  async function responseError(response){const body=await response.json().catch(()=>({}));throw new Error(body.mensaje||body.error||body.message||`Error HTTP ${response.status}`);}
+
+  async function load(){
+    const body=document.getElementById('workerRows');body.innerHTML='<tr><td colspan="8" class="text-center text-secondary py-5">Cargando trabajadores…</td></tr>';
+    try{
+      const response=await fetch(apiWorkers);if(!response.ok)await responseError(response);workers=await response.json();
+      document.getElementById('totalCount').textContent=workers.length;
+      document.getElementById('activeCount').textContent=workers.filter(w=>w.activo).length;
+      document.getElementById('inactiveCount').textContent=workers.filter(w=>!w.activo).length;
+      document.getElementById('salaryTotal').textContent=money(workers.filter(w=>w.activo).reduce((sum,w)=>sum+Number(w.sueldo||0),0));
+      body.replaceChildren();
+      if(!workers.length){body.innerHTML='<tr><td colspan="8" class="text-center text-secondary py-5">Aún no hay trabajadores. Registra uno para incluirlo en la próxima planilla.</td></tr>';}
+      workers.forEach(worker=>{
+        const p=worker.persona||{}, tr=document.createElement('tr'), user=users.find(item=>item.persona?.idPersona===p.idPersona);
+        const account=user?`<strong>${esc(user.username)}</strong><small class="d-block text-secondary">${esc(user.rol)}${user.activo?' · activa':' · desactivada'}</small>`:'<span class="text-secondary">Sin cuenta</span>';
+        tr.innerHTML=`<td><strong>${esc(`${p.nombre||''} ${p.apellido||''}`.trim())}</strong></td><td>${esc(p.documentos)}</td><td>${esc(worker.cargo)}${worker.area?`<small class="d-block text-secondary">${esc(worker.area)}</small>`:''}</td><td>${account}</td><td>${money(worker.sueldo)}</td><td>${worker.fechaContratacion?new Date(`${worker.fechaContratacion}T00:00:00`).toLocaleDateString('es-PE'):''}</td><td><span class="badge ${worker.activo?'text-bg-success':'text-bg-secondary'}">${worker.activo?'Activo':'Inactivo'}</span></td><td class="text-nowrap"></td>`;
+        const actions=tr.lastElementChild;const history=document.createElement('button');history.className='btn btn-outline-secondary btn-sm me-1';history.title='Historial de sueldos';history.innerHTML='<i class="bi bi-clock-history"></i>';history.addEventListener('click',()=>openSalaryHistory(worker));actions.appendChild(history);const edit=document.createElement('button');edit.className='btn btn-outline-primary btn-sm me-1';edit.title='Editar trabajador';edit.innerHTML='<i class="bi bi-pencil"></i>';edit.addEventListener('click',()=>openForm(worker));actions.appendChild(edit);
+        if(worker.activo){const disable=document.createElement('button');disable.className='btn btn-outline-danger btn-sm';disable.title='Desactivar trabajador';disable.innerHTML='<i class="bi bi-person-dash"></i>';disable.addEventListener('click',()=>deactivate(worker));actions.appendChild(disable);}
+        body.appendChild(tr);
+      });
+      populatePeople();
+    }catch(error){body.innerHTML=`<tr><td colspan="8" class="text-center text-danger py-5">${esc(error.message)}</td></tr>`;}
+  }
+
+  async function loadCatalogs(){
+    try{
+      const [peopleResponse,typesResponse,usersResponse,cargosResponse,areasResponse]=await Promise.all([fetch(apiPersons),fetch('/api/tipo-documento'),fetch(apiUsers),fetch(`${apiCatalogs}/cargos`),fetch(`${apiCatalogs}/areas`)]);
+      if(!peopleResponse.ok)await responseError(peopleResponse);if(!typesResponse.ok)await responseError(typesResponse);if(!usersResponse.ok)await responseError(usersResponse);if(!cargosResponse.ok)await responseError(cargosResponse);if(!areasResponse.ok)await responseError(areasResponse);
+      persons=await peopleResponse.json();users=await usersResponse.json();const types=await typesResponse.json(),cargos=await cargosResponse.json(),areas=await areasResponse.json();
+      fillCatalogSelect(document.getElementById('jobTitle'),cargos,'Selecciona un cargo');fillCatalogSelect(document.getElementById('jobArea'),areas,'Sin área');
+      const select=document.getElementById('personDocType');
+      select.replaceChildren(...types.filter(type=>type.estado!==false).map(type=>new Option(type.documento,type.idtipoDocumento)));
+      if(!select.options.length)select.add(new Option('No hay tipos de documento configurados',''));
+      populatePeople();
+    }catch(error){tell(`No se pudieron cargar personas o tipos de documento: ${error.message}`,'danger');}
+  }
+
+  function populatePeople(){
+    const select=document.getElementById('personSelect');const used=new Set(workers.filter(w=>w.idTrabajador!==editing?.idTrabajador).map(w=>w.persona?.idPersona));
+    const available=persons.filter(p=>p.estado!==false&&(!used.has(p.idPersona)||p.idPersona===editing?.persona?.idPersona));
+    select.replaceChildren(new Option(available.length?'Selecciona una Persona':'No hay Personas disponibles para vincular',''));
+    available.forEach(p=>select.add(new Option(`${p.nombre} ${p.apellido} · ${p.documentos}`,p.idPersona)));
+    if(editing)select.value=String(editing.persona?.idPersona||'');
+  }
+
+  function fillCatalogSelect(select,items,placeholder,selected=''){
+    select.replaceChildren(new Option(placeholder,''));items.forEach(item=>select.add(new Option(item.nombre,item.nombre)));
+    if(selected&&!items.some(item=>item.nombre.toLowerCase()===selected.toLowerCase()))select.add(new Option(selected,selected));
+    select.value=selected||'';
+  }
+
+  async function addCatalog(kind){
+    const cargo=kind==='cargos',label=cargo?'cargo':'área';const name=window.prompt(`Nombre del nuevo ${label}:`);if(!name?.trim())return;
+    try{const response=await fetch(`${apiCatalogs}/${kind}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:name.trim()})});if(!response.ok)await responseError(response);const created=await response.json();const select=document.getElementById(cargo?'jobTitle':'jobArea');select.add(new Option(created.nombre,created.nombre));select.value=created.nombre;tell(`Se agregó “${created.nombre}” al catálogo de ${label}s.`);}
+    catch(error){tell(error.message,'danger');}
+  }
+
+  async function openSalaryHistory(worker){
+    document.getElementById('salaryHistoryTitle').textContent=`Historial de sueldos · ${worker.persona?.nombre||''} ${worker.persona?.apellido||''}`;
+    const body=document.getElementById('salaryHistoryRows');body.innerHTML='<tr><td colspan="4" class="text-center text-secondary">Cargando historial…</td></tr>';
+    document.getElementById('salaryHistoryDialog').showModal();
+    try{const response=await fetch(`${apiWorkers}/${worker.idTrabajador}/historial-sueldos`);if(!response.ok)await responseError(response);const history=await response.json();body.replaceChildren();if(!history.length){body.innerHTML='<tr><td colspan="4" class="text-center text-secondary">Sin cambios registrados.</td></tr>';return;}history.forEach(item=>{const row=document.createElement('tr');[money(item.sueldo),new Date(`${item.fechaVigencia}T00:00:00`).toLocaleDateString('es-PE'),item.motivo,item.usuarioRegistra].forEach(value=>{const cell=document.createElement('td');cell.textContent=value||'';row.appendChild(cell);});body.appendChild(row);});}
+    catch(error){body.innerHTML=`<tr><td colspan="4" class="text-danger">${esc(error.message)}</td></tr>`;}
+  }
+
+  function updateAccountInfo(){
+    const info=document.getElementById('linkedAccountInfo');
+    if(document.querySelector('input[name="personaMode"]:checked')?.value==='new'){info.textContent='La cuenta de acceso se crea por separado en el módulo Usuarios, si esta persona la necesita.';return;}
+    const personId=Number(document.getElementById('personSelect').value);const user=users.find(item=>item.persona?.idPersona===personId);
+    info.textContent=!personId?'Selecciona una persona para consultar si ya tiene cuenta de acceso.':user?`Ya tiene la cuenta “${user.username}” con rol de acceso ${user.rol}${user.activo?' (activa)':' (desactivada)'}. Se vinculará la misma Persona; no se creará otra cuenta.`:'Esta persona todavía no tiene cuenta de acceso. Puede ser trabajador sin usuario.';
+  }
+  function setMode(mode){const isNew=mode==='new';document.getElementById('existingPersonFields').hidden=isNew;document.getElementById('newPersonFields').hidden=!isNew;document.getElementById('personSelect').required=!isNew;['personName','personLastName','personDocType','personDocument'].forEach(id=>document.getElementById(id).required=isNew);updateAccountInfo();}
+  function openForm(worker=null){
+    editing=worker;document.getElementById('workerForm').reset();document.getElementById('workerId').value=worker?.idTrabajador||'';
+    document.getElementById('formTitle').textContent=worker?'Editar trabajador':'Registrar trabajador';
+    document.getElementById('personMode').hidden=Boolean(worker);document.getElementById('workerActiveField').hidden=!worker;
+    document.getElementById('workerActive').checked=worker?Boolean(worker.activo):true;
+    document.getElementById('jobTitle').value=worker?.cargo||'';document.getElementById('jobArea').value=worker?.area||'';
+    document.getElementById('jobSalary').value=worker?.sueldo??'';document.getElementById('hireDate').value=worker?.fechaContratacion||today();
+    document.getElementById('salaryEffectiveDate').value=worker?.fechaVigenciaSueldo||worker?.fechaContratacion||today();document.getElementById('salaryReason').value='';document.getElementById('salaryReasonField').hidden=true;document.getElementById('salaryReason').required=false;
+    document.querySelector('input[name="personaMode"][value="existing"]').checked=true;setMode('existing');populatePeople();updateAccountInfo();
+    document.getElementById('workerDialog').showModal();
+  }
+
+  async function deactivate(worker){
+    const name=`${worker.persona?.nombre||''} ${worker.persona?.apellido||''}`.trim();
+    if(!window.confirm(`¿Desactivar a ${name}? Los registros de planillas y pagos anteriores se conservarán.`))return;
+    try{const response=await fetch(`${apiWorkers}/${worker.idTrabajador}`,{method:'DELETE'});if(!response.ok)await responseError(response);tell('Trabajador desactivado; se conserva su historial.');await load();}
+    catch(error){tell(error.message,'danger');}
+  }
+
+  document.getElementById('newWorker').addEventListener('click',()=>openForm());
+  document.getElementById('refresh').addEventListener('click',load);
+  document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>document.getElementById(button.dataset.close||'workerDialog').close()));
+  document.querySelectorAll('input[name="personaMode"]').forEach(input=>input.addEventListener('change',()=>setMode(input.value)));
+  document.getElementById('personSelect').addEventListener('change',updateAccountInfo);
+  document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();}));
+  document.getElementById('addJobTitle').addEventListener('click',()=>addCatalog('cargos'));
+  document.getElementById('addJobArea').addEventListener('click',()=>addCatalog('areas'));
+  document.getElementById('jobSalary').addEventListener('input',()=>{
+    const changed=Boolean(editing)&&Number(document.getElementById('jobSalary').value)!==Number(editing.sueldo);
+    document.getElementById('salaryReasonField').hidden=!changed;document.getElementById('salaryReason').required=changed;
+    if(changed&&document.getElementById('salaryEffectiveDate').value===editing.fechaVigenciaSueldo)document.getElementById('salaryEffectiveDate').value=today();
+  });
+  document.getElementById('hireDate').max=today();document.getElementById('salaryEffectiveDate').max=today();
+  document.getElementById('workerForm').addEventListener('submit',async event=>{
+    event.preventDefault();const button=document.getElementById('saveWorker');button.disabled=true;const personId=Number(document.getElementById('personSelect').value)||null;
+    try{
+      const id=document.getElementById('workerId').value;
+      const employment={cargo:document.getElementById('jobTitle').value,area:document.getElementById('jobArea').value||null,sueldo:Number(document.getElementById('jobSalary').value),fechaContratacion:document.getElementById('hireDate').value,fechaVigenciaSueldo:document.getElementById('salaryEffectiveDate').value};
+      let url=apiWorkers,method='POST',payload;
+      if(id){url=`${apiWorkers}/${id}`;method='PUT';payload={...employment,persona:{idPersona:personId},activo:document.getElementById('workerActive').checked,motivoCambioSueldo:document.getElementById('salaryReason').value.trim()};}
+      else if(document.querySelector('input[name="personaMode"]:checked').value==='new'){
+        const persona={idtipoDocumento:Number(document.getElementById('personDocType').value),nombre:document.getElementById('personName').value.trim(),apellido:document.getElementById('personLastName').value.trim(),documentos:document.getElementById('personDocument').value.trim(),telefono:document.getElementById('personPhone').value.trim(),email:document.getElementById('personEmail').value.trim()};
+        url=`${apiWorkers}/con-persona`;payload={...employment,persona};
+      }else payload={...employment,persona:{idPersona:personId}};
+      const response=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      if(!response.ok)await responseError(response);document.getElementById('workerDialog').close();editing=null;tell(id?'Datos del trabajador actualizados.':'Trabajador registrado junto con su Persona si se creó una nueva.');await load();
+    }catch(error){tell(error.message,'danger');}
+    finally{button.disabled=false;}
+  });
+
+  fetch('/auth/me').then(async response=>{if(!response.ok)throw new Error('La sesión no es válida.');const user=await response.json();if(user.rol!=='ADMIN'){document.querySelector('main').innerHTML='<div class="container py-5"><div class="alert alert-danger">Este módulo está disponible únicamente para administradores.</div>';return;}await loadCatalogs();await load();}).catch(error=>tell(error.message,'danger'));
+})();
+</script>
+</body>
+</html>
